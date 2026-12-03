@@ -1,10 +1,10 @@
 {
-  "_DocContent-aE0ljkZQ.js": {
-    "file": "assets/DocContent-aE0ljkZQ.js",
+  "_DocContent-BS5PAVQO.js": {
+    "file": "assets/DocContent-BS5PAVQO.js",
     "name": "DocContent",
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_fluentui-xLrkM-_D.js"
+      "_fluentui-B5_LR6nj.js"
     ],
     "dynamicImports": [
       "resources/docs/ar/dialogs/dialog-recipient-form.md?raw",
@@ -103,8 +103,8 @@
       "resources/docs/fr/pages/update-profile-forms.md?raw"
     ]
   },
-  "_fluentui-xLrkM-_D.js": {
-    "file": "assets/fluentui-xLrkM-_D.js",
+  "_fluentui-B5_LR6nj.js": {
+    "file": "assets/fluentui-B5_LR6nj.js",
     "name": "fluentui",
     "imports": [
       "_vendor-nfStYNJH.js"
@@ -702,14 +702,14 @@
     "isDynamicEntry": true
   },
   "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx": {
-    "file": "assets/EmailBuilder-C359Rjn4.js",
+    "file": "assets/EmailBuilder-Cx8vQDeu.js",
     "name": "EmailBuilder",
     "src": "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
       "resources/js/app.tsx",
-      "_fluentui-xLrkM-_D.js",
+      "_fluentui-B5_LR6nj.js",
       "_grapesjs-D88KzZFl.js"
     ],
     "css": [
@@ -718,43 +718,43 @@
     ]
   },
   "resources/js/Components/Help/HelpCenter.tsx": {
-    "file": "assets/HelpCenter-CzfoVOn9.js",
+    "file": "assets/HelpCenter-C_Z-eqz7.js",
     "name": "HelpCenter",
     "src": "resources/js/Components/Help/HelpCenter.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_DocContent-aE0ljkZQ.js",
+      "_DocContent-BS5PAVQO.js",
       "resources/js/app.tsx",
-      "_fluentui-xLrkM-_D.js"
+      "_fluentui-B5_LR6nj.js"
     ],
     "css": [
       "assets/app-BNG0Ft8n.css"
     ]
   },
   "resources/js/Components/Help/HelpDialogBody.tsx": {
-    "file": "assets/HelpDialogBody-B3KHmvbq.js",
+    "file": "assets/HelpDialogBody-tQYpSeca.js",
     "name": "HelpDialogBody",
     "src": "resources/js/Components/Help/HelpDialogBody.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
       "resources/js/app.tsx",
-      "_DocContent-aE0ljkZQ.js",
-      "_fluentui-xLrkM-_D.js"
+      "_DocContent-BS5PAVQO.js",
+      "_fluentui-B5_LR6nj.js"
     ],
     "css": [
       "assets/app-BNG0Ft8n.css"
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-CRtpqcdX.js",
+    "file": "assets/app-ZqX64IG6.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_fluentui-xLrkM-_D.js"
+      "_fluentui-B5_LR6nj.js"
     ],
     "dynamicImports": [
       "resources/js/Components/Help/HelpDialogBody.tsx",

@@ -63,12 +63,20 @@ class PageJaunesCompanyRepository
     }
 
     /**
-     * Distinct lookup labels for filter dropdowns (wilayas, legal forms).
+     * Distinct lookup labels for filter dropdowns (wilayas, legal forms) and sector tree.
      *
-     * @return array{wilayas: list<string>, legal_forms: list<string>}
+     * @return array{
+     *     wilayas: list<string>,
+     *     legal_forms: list<string>,
+     *     sector_tree: list<array{label: string, children: list<array{id: int, code: string, label: string}>}>
+     * }
      */
     public function getFilterOptions(): array
     {
+        $wilayas = [];
+        $legalForms = [];
+        $sectorTree = [];
+
         try {
             $wilayas = DB::connection(self::CONNECTION)
                 ->table('wilayas')
@@ -91,16 +99,44 @@ class PageJaunesCompanyRepository
                 ->map(fn ($v) => (string) $v)
                 ->values()
                 ->all();
-
-            return [
-                'wilayas' => $wilayas,
-                'legal_forms' => $legalForms,
-            ];
         } catch (\Throwable $e) {
             report($e);
-
-            return ['wilayas' => [], 'legal_forms' => []];
         }
+
+        try {
+            $sectors = DB::connection(self::CONNECTION)
+                ->table('sectors')
+                ->whereNull('deleted_at')
+                ->orderBy('proof')
+                ->orderBy('description')
+                ->get(['id', 'code', 'description', 'proof']);
+
+            $grouped = [];
+            foreach ($sectors as $row) {
+                $group = trim((string) ($row->proof ?? ''));
+                if ($group === '' || strtolower($group) === 'undefined') {
+                    $group = 'Autres';
+                }
+                $grouped[$group][] = [
+                    'id' => (int) $row->id,
+                    'code' => (string) $row->code,
+                    'label' => (string) $row->description,
+                ];
+            }
+
+            ksort($grouped);
+            foreach ($grouped as $label => $children) {
+                $sectorTree[] = ['label' => $label, 'children' => $children];
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return [
+            'wilayas' => $wilayas,
+            'legal_forms' => $legalForms,
+            'sector_tree' => $sectorTree,
+        ];
     }
 
     /**
@@ -125,6 +161,17 @@ class PageJaunesCompanyRepository
                     ->orWhere('companies.company_name', 'like', "%{$sector}%")
                     ->orWhere('companies.abv_company_name', 'like', "%{$sector}%")
                     ->orWhere('companies.code', 'like', "%{$sector}%");
+            });
+        }
+
+        $sectorIds = array_values(array_unique(array_filter(array_map('intval', (array) ($filters['sector_ids'] ?? [])))));
+        if ($sectorIds !== []) {
+            $queryBuilder->whereExists(function ($sub) use ($sectorIds): void {
+                $sub->selectRaw('1')
+                    ->from('sectors_companies')
+                    ->whereColumn('sectors_companies.company_id', 'companies.id')
+                    ->whereIn('sectors_companies.sector_id', $sectorIds)
+                    ->whereNull('sectors_companies.deleted_at');
             });
         }
 

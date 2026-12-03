@@ -5,27 +5,49 @@
  * (`editor_type: dnd`, `design_json`, `html_body` = server-compiled HTML),
  * then returns to `/campaigns/{id}/setup`.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import axios from 'axios';
-import { MessageBar, MessageBarBody, Spinner } from '@fluentui/react-components';
+import { Badge, Button, MessageBar, MessageBarBody, Spinner, Text, makeStyles, tokens } from '@fluentui/react-components';
+import { AttachRegular, DismissRegular } from '@fluentui/react-icons';
 import { PageHelp } from '@/Components/Help/PageHelp';
 import { AppShell } from '@/Components/Shell/AppShell';
 import { EmailBuilderLazy, type EmailBuilderSaveResult, type EmailBuilderSource } from '@/Components/Editor/EmailBuilder';
 import { useText } from '@/Hooks/useText';
-import { fetchCampaignV2, sendCampaignTest } from '@/Lib/api/campaigns';
+import {
+    deleteCampaignAttachment,
+    fetchCampaignV2,
+    sendCampaignTest,
+    uploadCampaignAttachment,
+} from '@/Lib/api/campaigns';
 import { saveCampaignDesign } from '@/Lib/api/templates';
 import type { CampaignV2Detail } from '@/Lib/types/campaigns';
+
+const useStyles = makeStyles({
+    attachmentBar: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: tokens.spacingHorizontalS,
+        padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
+        marginBottom: tokens.spacingVerticalS,
+        backgroundColor: tokens.colorNeutralBackground2,
+        borderRadius: tokens.borderRadiusMedium,
+    },
+});
 
 interface Props {
     campaignId: string;
 }
 
 export default function CampaignDesign({ campaignId }: Props) {
+    const styles = useStyles();
     const t = useText();
     const [campaign, setCampaign] = useState<CampaignV2Detail | null>(null);
     const [source, setSource] = useState<EmailBuilderSource | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [attachmentBusy, setAttachmentBusy] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -65,7 +87,44 @@ export default function CampaignDesign({ campaignId }: Props) {
         [campaignId],
     );
 
+    async function handleUpload(files: FileList | null) {
+        if (!files || files.length === 0) return;
+        setAttachmentBusy(true);
+        setError(null);
+        try {
+            let latest = campaign;
+            for (const file of Array.from(files)) {
+                latest = await uploadCampaignAttachment(campaignId, file);
+            }
+            if (latest) setCampaign(latest);
+        } catch {
+            setError(t.common.genericError);
+        } finally {
+            setAttachmentBusy(false);
+            if (fileInputRef.current) fileInputRef.current.value = '';
+        }
+    }
+
+    async function handleRemove(attachmentId: string) {
+        setAttachmentBusy(true);
+        setError(null);
+        try {
+            setCampaign(await deleteCampaignAttachment(campaignId, attachmentId));
+        } catch {
+            setError(t.common.genericError);
+        } finally {
+            setAttachmentBusy(false);
+        }
+    }
+
     const name = campaign?.name ?? t.campaignSetup.design.title;
+    const attachments = campaign
+        ? campaign.attachments && campaign.attachments.length > 0
+            ? campaign.attachments
+            : campaign.attachment
+              ? [campaign.attachment]
+              : []
+        : [];
 
     return (
         <AppShell>
@@ -78,14 +137,54 @@ export default function CampaignDesign({ campaignId }: Props) {
             )}
             {!error && (!campaign || !source) && <Spinner label={t.common.loading} />}
             {campaign && source && (
-                <EmailBuilderLazy
-                    key={campaign.id}
-                    name={name}
-                    source={source}
-                    onSave={save}
-                    onExit={() => router.visit(`/campaigns/${campaignId}/setup`)}
-                    onSendTest={sendTest}
-                />
+                <>
+                    <div className={styles.attachmentBar}>
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            multiple
+                            style={{ display: 'none' }}
+                            onChange={(e) => void handleUpload(e.target.files)}
+                        />
+                        <Button
+                            size="small"
+                            appearance="secondary"
+                            icon={<AttachRegular />}
+                            disabled={attachmentBusy}
+                            onClick={() => fileInputRef.current?.click()}
+                        >
+                            {attachmentBusy ? t.common.loading : t.campaignSetup.settings.attachmentAdd}
+                        </Button>
+                        {attachments.length === 0 && (
+                            <Text size={200}>
+                                {t.campaignSetup.settings.attachment} : {t.common.none}
+                            </Text>
+                        )}
+                        {attachments.map((att) => (
+                            <Badge key={att.id} appearance="tint" shape="rounded">
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                    {att.filename}
+                                    <Button
+                                        size="small"
+                                        appearance="transparent"
+                                        icon={<DismissRegular />}
+                                        aria-label={t.common.remove}
+                                        disabled={attachmentBusy}
+                                        onClick={() => void handleRemove(att.id)}
+                                    />
+                                </span>
+                            </Badge>
+                        ))}
+                    </div>
+                    <EmailBuilderLazy
+                        key={campaign.id}
+                        name={name}
+                        source={source}
+                        onSave={save}
+                        onExit={() => router.visit(`/campaigns/${campaignId}/setup`)}
+                        onSendTest={sendTest}
+                    />
+                </>
             )}
         </AppShell>
     );

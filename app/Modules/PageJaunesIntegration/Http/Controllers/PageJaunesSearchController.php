@@ -25,9 +25,16 @@ class PageJaunesSearchController extends Controller
     {
         Gate::authorize(PermissionName::RecipientsImport->value);
 
+        $rawSectorIds = $request->query('sector_ids', []);
+        if (is_string($rawSectorIds)) {
+            $rawSectorIds = $rawSectorIds === '' ? [] : explode(',', $rawSectorIds);
+        }
+        $sectorIds = array_values(array_unique(array_filter(array_map('intval', (array) $rawSectorIds))));
+
         $filters = [
             'q' => trim((string) $request->query('q', '')),
             'sector' => trim((string) $request->query('sector', '')),
+            'sector_ids' => $sectorIds,
             'wilaya' => trim((string) $request->query('wilaya', '')),
             'locality' => trim((string) $request->query('locality', '')),
             'legal_form' => trim((string) $request->query('legal_form', '')),
@@ -43,6 +50,7 @@ class PageJaunesSearchController extends Controller
 
         $hasAnyFilter = $filters['q'] !== ''
             || $filters['sector'] !== ''
+            || $filters['sector_ids'] !== []
             || $filters['wilaya'] !== ''
             || $filters['locality'] !== ''
             || $filters['legal_form'] !== ''
@@ -61,6 +69,7 @@ class PageJaunesSearchController extends Controller
 
         $onlyQ = $filters['q'] !== ''
             && $filters['sector'] === ''
+            && $filters['sector_ids'] === []
             && $filters['wilaya'] === ''
             && $filters['locality'] === ''
             && $filters['legal_form'] === ''

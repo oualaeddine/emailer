@@ -27,19 +27,34 @@ import { PageHelp } from '@/Components/Help/PageHelp';
 import {
     EMPTY_PAGEJAUNES_FILTERS,
     PageJaunesFiltersBar,
+    hasAnyPageJaunesFilter,
 } from '@/Components/PageJaunes/PageJaunesFiltersBar';
+import { PageJaunesSectorTree } from '@/Components/PageJaunes/PageJaunesSectorTree';
 import { useText } from '@/Hooks/useText';
 import { fetchRecipientLists, importErrorMessage } from '@/Lib/api/imports';
-import { importPageJaunesToLists, searchPageJaunes } from '@/Lib/api/pagejaunes';
+import { fetchPageJaunesFilterOptions, importPageJaunesToLists, searchPageJaunes } from '@/Lib/api/pagejaunes';
 import type { ContactList } from '@/Lib/types/lists';
 import type {
     PageJaunesCompany,
+    PageJaunesFilterOptions,
     PageJaunesImportResult,
     PageJaunesSearchMeta,
     PageJaunesSearchParams,
 } from '@/Lib/types/pagejaunes';
 
 const useStyles = makeStyles({
+    layout: {
+        display: 'grid',
+        gridTemplateColumns: '280px minmax(0, 1fr)',
+        gap: tokens.spacingHorizontalL,
+        alignItems: 'start',
+        '@media (max-width: 960px)': {
+            gridTemplateColumns: 'minmax(0, 1fr)',
+        },
+    },
+    main: {
+        minWidth: 0,
+    },
     toolbar: {
         display: 'flex',
         flexWrap: 'wrap',
@@ -124,6 +139,11 @@ export default function PageJaunesSearch() {
     const t = useText();
 
     const [filters, setFilters] = useState<PageJaunesSearchParams>(EMPTY_PAGEJAUNES_FILTERS);
+    const [options, setOptions] = useState<PageJaunesFilterOptions>({
+        wilayas: [],
+        legal_forms: [],
+        sector_tree: [],
+    });
     const [activeFilters, setActiveFilters] = useState<PageJaunesSearchParams | null>(null);
     const [results, setResults] = useState<PageJaunesCompany[]>([]);
     const [meta, setMeta] = useState<PageJaunesSearchMeta>({ current_page: 1, per_page: 25, total: 0, last_page: 1 });
@@ -140,6 +160,20 @@ export default function PageJaunesSearch() {
     const [assigning, setAssigning] = useState(false);
     const [assignError, setAssignError] = useState<string | null>(null);
     const [assignSuccess, setAssignSuccess] = useState<PageJaunesImportResult | null>(null);
+
+    useEffect(() => {
+        let active = true;
+        fetchPageJaunesFilterOptions()
+            .then((data) => {
+                if (active) setOptions(data);
+            })
+            .catch(() => {
+                // Graceful degradation when source DB is unreachable.
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
 
     useEffect(() => {
         if (!assignOpen) return;
@@ -250,18 +284,40 @@ export default function PageJaunesSearch() {
     const canSubmitAssign =
         !assigning && selectedContacts.length > 0 && (selectedListIds.length > 0 || newListName.trim() !== '');
 
+    function handleSectorTreeChange(nextIds: number[]) {
+        const nextFilters: PageJaunesSearchParams = { ...filters, sector_ids: nextIds };
+        setFilters(nextFilters);
+        if (hasAnyPageJaunesFilter(nextFilters)) {
+            void runSearch(nextFilters, 1);
+        } else {
+            setActiveFilters(null);
+            setResults([]);
+            setMeta({ current_page: 1, per_page: 25, total: 0, last_page: 1 });
+            setSearched(false);
+        }
+    }
+
     return (
         <AppShell>
             <Head title={t.pagejaunes.title} />
             <PageHelp topic="pagejaunes-search" title={t.pagejaunes.title} />
 
-            <PageJaunesFiltersBar
-                value={filters}
-                loading={loading}
-                onChange={setFilters}
-                onSearch={(f) => void runSearch(f, 1)}
-                onReset={handleReset}
-            />
+            <div className={styles.layout}>
+                <PageJaunesSectorTree
+                    groups={options.sector_tree}
+                    selectedIds={filters.sector_ids ?? []}
+                    disabled={loading}
+                    onChange={handleSectorTreeChange}
+                />
+                <div className={styles.main}>
+                    <PageJaunesFiltersBar
+                        value={filters}
+                        loading={loading}
+                        options={options}
+                        onChange={setFilters}
+                        onSearch={(f) => void runSearch(f, 1)}
+                        onReset={handleReset}
+                    />
 
             {error && (
                 <MessageBar intent="error" className={styles.banner}>
@@ -406,6 +462,8 @@ export default function PageJaunesSearch() {
                     </Button>
                 </div>
             )}
+                </div>
+            </div>
 
             <Dialog open={assignOpen} onOpenChange={(_, d) => !assigning && setAssignOpen(d.open)}>
                 <DialogSurface>

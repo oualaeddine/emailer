@@ -50,6 +50,7 @@ const useStyles = makeStyles({
 export const EMPTY_PAGEJAUNES_FILTERS: PageJaunesSearchParams = {
     q: '',
     sector: '',
+    sector_ids: [],
     wilaya: '',
     locality: '',
     legal_form: '',
@@ -57,21 +58,21 @@ export const EMPTY_PAGEJAUNES_FILTERS: PageJaunesSearchParams = {
     is_exporter: false,
     is_importer: false,
     is_producer: false,
-    has_email: false,
+    has_email: true,
 };
 
 export function hasAnyPageJaunesFilter(filters: PageJaunesSearchParams): boolean {
     return Boolean(
         filters.q?.trim() ||
             filters.sector?.trim() ||
+            (filters.sector_ids && filters.sector_ids.length > 0) ||
             filters.wilaya?.trim() ||
             filters.locality?.trim() ||
             filters.legal_form?.trim() ||
             filters.is_distributor ||
             filters.is_exporter ||
             filters.is_importer ||
-            filters.is_producer ||
-            filters.has_email,
+            filters.is_producer,
     );
 }
 
@@ -81,19 +82,34 @@ interface Props {
     onChange: (next: PageJaunesSearchParams) => void;
     onSearch: (filters: PageJaunesSearchParams) => void;
     onReset: () => void;
+    options?: PageJaunesFilterOptions;
     compact?: boolean;
 }
 
-export function PageJaunesFiltersBar({ value, loading, onChange, onSearch, onReset, compact = false }: Props) {
+export function PageJaunesFiltersBar({
+    value,
+    loading,
+    onChange,
+    onSearch,
+    onReset,
+    options: externalOptions,
+    compact = false,
+}: Props) {
     const styles = useStyles();
     const t = useText();
-    const [options, setOptions] = useState<PageJaunesFilterOptions>({ wilayas: [], legal_forms: [] });
+    const [fetchedOptions, setFetchedOptions] = useState<PageJaunesFilterOptions>({
+        wilayas: [],
+        legal_forms: [],
+        sector_tree: [],
+    });
+    const options = externalOptions ?? fetchedOptions;
 
     useEffect(() => {
+        if (externalOptions) return;
         let active = true;
         fetchPageJaunesFilterOptions()
             .then((data) => {
-                if (active) setOptions(data);
+                if (active) setFetchedOptions(data);
             })
             .catch(() => {
                 // Graceful degradation when source DB is unreachable.
@@ -101,7 +117,7 @@ export function PageJaunesFiltersBar({ value, loading, onChange, onSearch, onRes
         return () => {
             active = false;
         };
-    }, []);
+    }, [externalOptions]);
 
     const filteredWilayas = useMemo(() => {
         const needle = (value.wilaya ?? '').trim().toLowerCase();

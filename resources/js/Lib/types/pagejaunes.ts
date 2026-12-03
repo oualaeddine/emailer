@@ -23,6 +23,7 @@ export interface PageJaunesCompany {
 export interface PageJaunesSearchParams {
     q?: string;
     sector?: string;
+    sector_ids?: number[];
     wilaya?: string;
     locality?: string;
     legal_form?: string;
@@ -47,9 +48,21 @@ export interface PageJaunesSearchResponse {
     meta: PageJaunesSearchMeta;
 }
 
+export interface PageJaunesSectorNode {
+    id: number;
+    code: string;
+    label: string;
+}
+
+export interface PageJaunesSectorGroup {
+    label: string;
+    children: PageJaunesSectorNode[];
+}
+
 export interface PageJaunesFilterOptions {
     wilayas: string[];
     legal_forms: string[];
+    sector_tree: PageJaunesSectorGroup[];
 }
 
 export interface PageJaunesImportPayload {

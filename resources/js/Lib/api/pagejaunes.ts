@@ -12,6 +12,7 @@ function cleanParams(params: PageJaunesSearchParams): Record<string, string | nu
     const out: Record<string, string | number | boolean> = {};
     if (params.q && params.q.trim() !== '') out.q = params.q.trim();
     if (params.sector && params.sector.trim() !== '') out.sector = params.sector.trim();
+    if (params.sector_ids && params.sector_ids.length > 0) out.sector_ids = params.sector_ids.join(',');
     if (params.wilaya && params.wilaya.trim() !== '') out.wilaya = params.wilaya.trim();
     if (params.locality && params.locality.trim() !== '') out.locality = params.locality.trim();
     if (params.legal_form && params.legal_form.trim() !== '') out.legal_form = params.legal_form.trim();
