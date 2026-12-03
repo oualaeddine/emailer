@@ -129,12 +129,11 @@
     "name": "vendor"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BqlHH_nn.css",
+    "file": "assets/app-BqokyhPk.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
     "names": [
-      "app.css",
       "app.css"
     ]
   },
@@ -703,7 +702,7 @@
     "isDynamicEntry": true
   },
   "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx": {
-    "file": "assets/EmailBuilder-B6KXmWq-.js",
+    "file": "assets/EmailBuilder-DgFWFQOx.js",
     "name": "EmailBuilder",
     "src": "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx",
     "isDynamicEntry": true,
@@ -714,11 +713,12 @@
       "_grapesjs-D88KzZFl.js"
     ],
     "css": [
-      "assets/EmailBuilder-C31-JfDj.css"
+      "assets/EmailBuilder-C31-JfDj.css",
+      "assets/app-BqokyhPk.css"
     ]
   },
   "resources/js/Components/Help/HelpCenter.tsx": {
-    "file": "assets/HelpCenter-DHnLstCM.js",
+    "file": "assets/HelpCenter-CgimWPy8.js",
     "name": "HelpCenter",
     "src": "resources/js/Components/Help/HelpCenter.tsx",
     "isDynamicEntry": true,
@@ -727,10 +727,13 @@
       "_DocContent-aE0ljkZQ.js",
       "resources/js/app.tsx",
       "_fluentui-xLrkM-_D.js"
+    ],
+    "css": [
+      "assets/app-BqokyhPk.css"
     ]
   },
   "resources/js/Components/Help/HelpDialogBody.tsx": {
-    "file": "assets/HelpDialogBody-Z3i-NnCM.js",
+    "file": "assets/HelpDialogBody-DpdQaBRP.js",
     "name": "HelpDialogBody",
     "src": "resources/js/Components/Help/HelpDialogBody.tsx",
     "isDynamicEntry": true,
@@ -739,10 +742,13 @@
       "resources/js/app.tsx",
       "_DocContent-aE0ljkZQ.js",
       "_fluentui-xLrkM-_D.js"
+    ],
+    "css": [
+      "assets/app-BqokyhPk.css"
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-DgkeDiSn.js",
+    "file": "assets/app-Dmbo8YFi.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -756,7 +762,7 @@
       "resources/js/Components/Help/HelpCenter.tsx"
     ],
     "css": [
-      "assets/app-BqlHH_nn.css"
+      "assets/app-BqokyhPk.css"
     ]
   }
 }
