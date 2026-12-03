@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, router } from '@inertiajs/react';
 import axios from 'axios';
-import { Badge, Button, MessageBar, MessageBarBody, Spinner, Text, makeStyles, tokens } from '@fluentui/react-components';
+import { Button, MessageBar, MessageBarBody, Spinner, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { AttachRegular, DismissRegular } from '@fluentui/react-icons';
 import { PageHelp } from '@/Components/Help/PageHelp';
 import { AppShell } from '@/Components/Shell/AppShell';
@@ -33,6 +33,19 @@ const useStyles = makeStyles({
         marginBottom: tokens.spacingVerticalS,
         backgroundColor: tokens.colorNeutralBackground2,
         borderRadius: tokens.borderRadiusMedium,
+    },
+    attachmentPill: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: tokens.spacingHorizontalXXS,
+        paddingLeft: tokens.spacingHorizontalS,
+        paddingRight: tokens.spacingHorizontalXXS,
+        paddingTop: '2px',
+        paddingBottom: '2px',
+        borderRadius: tokens.borderRadiusMedium,
+        backgroundColor: tokens.colorBrandBackground2,
+        color: tokens.colorBrandForeground2,
+        fontSize: tokens.fontSizeBase200,
     },
 });
 
@@ -147,6 +160,7 @@ export default function CampaignDesign({ campaignId }: Props) {
                             onChange={(e) => void handleUpload(e.target.files)}
                         />
                         <Button
+                            type="button"
                             size="small"
                             appearance="secondary"
                             icon={<AttachRegular />}
@@ -161,19 +175,18 @@ export default function CampaignDesign({ campaignId }: Props) {
                             </Text>
                         )}
                         {attachments.map((att) => (
-                            <Badge key={att.id} appearance="tint" shape="rounded">
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                    {att.filename}
-                                    <Button
-                                        size="small"
-                                        appearance="transparent"
-                                        icon={<DismissRegular />}
-                                        aria-label={t.common.remove}
-                                        disabled={attachmentBusy}
-                                        onClick={() => void handleRemove(att.id)}
-                                    />
-                                </span>
-                            </Badge>
+                            <span key={att.id} className={styles.attachmentPill}>
+                                <span>{att.filename}</span>
+                                <Button
+                                    type="button"
+                                    size="small"
+                                    appearance="transparent"
+                                    icon={<DismissRegular />}
+                                    aria-label={t.common.remove}
+                                    disabled={attachmentBusy}
+                                    onClick={() => void handleRemove(att.id)}
+                                />
+                            </span>
                         ))}
                     </div>
                     <EmailBuilderLazy

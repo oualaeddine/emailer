@@ -702,7 +702,7 @@
     "isDynamicEntry": true
   },
   "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx": {
-    "file": "assets/EmailBuilder-CJgB3SRN.js",
+    "file": "assets/EmailBuilder-D6sXv1ON.js",
     "name": "EmailBuilder",
     "src": "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx",
     "isDynamicEntry": true,
@@ -718,7 +718,7 @@
     ]
   },
   "resources/js/Components/Help/HelpCenter.tsx": {
-    "file": "assets/HelpCenter-BOvC_Xxk.js",
+    "file": "assets/HelpCenter-c9J7mwcA.js",
     "name": "HelpCenter",
     "src": "resources/js/Components/Help/HelpCenter.tsx",
     "isDynamicEntry": true,
@@ -733,7 +733,7 @@
     ]
   },
   "resources/js/Components/Help/HelpDialogBody.tsx": {
-    "file": "assets/HelpDialogBody-CrGkZ1-_.js",
+    "file": "assets/HelpDialogBody-DG3_jXbT.js",
     "name": "HelpDialogBody",
     "src": "resources/js/Components/Help/HelpDialogBody.tsx",
     "isDynamicEntry": true,
@@ -748,7 +748,7 @@
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-uW2kcuCM.js",
+    "file": "assets/app-CVlT2akp.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
