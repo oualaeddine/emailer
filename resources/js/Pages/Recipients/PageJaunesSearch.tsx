@@ -1,29 +1,66 @@
-import { FormEvent, useState } from 'react';
-import { Head } from '@inertiajs/react';
+import { useEffect, useMemo, useState } from 'react';
+import { Head, Link } from '@inertiajs/react';
 import {
     Badge,
     Button,
     Card,
+    Checkbox,
+    Dialog,
+    DialogActions,
+    DialogBody,
+    DialogContent,
+    DialogSurface,
+    DialogTitle,
+    Field,
     Input,
+    MessageBar,
+    MessageBarBody,
     Spinner,
     Text,
     Title3,
     makeStyles,
     tokens,
 } from '@fluentui/react-components';
-import { SearchRegular } from '@fluentui/react-icons';
+import { ChevronLeftRegular, ChevronRightRegular, PeopleListRegular } from '@fluentui/react-icons';
 import { AppShell } from '@/Components/Shell/AppShell';
 import { PageHelp } from '@/Components/Help/PageHelp';
+import {
+    EMPTY_PAGEJAUNES_FILTERS,
+    PageJaunesFiltersBar,
+} from '@/Components/PageJaunes/PageJaunesFiltersBar';
 import { useText } from '@/Hooks/useText';
-import { searchPageJaunesCompanies } from '@/Lib/api/pagejaunes';
-import type { PageJaunesCompany } from '@/Lib/types/pagejaunes';
+import { fetchRecipientLists, importErrorMessage } from '@/Lib/api/imports';
+import { importPageJaunesToLists, searchPageJaunes } from '@/Lib/api/pagejaunes';
+import type { ContactList } from '@/Lib/types/lists';
+import type {
+    PageJaunesCompany,
+    PageJaunesImportResult,
+    PageJaunesSearchMeta,
+    PageJaunesSearchParams,
+} from '@/Lib/types/pagejaunes';
 
 const useStyles = makeStyles({
-    searchBar: {
+    toolbar: {
         display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
         gap: tokens.spacingHorizontalS,
-        marginBottom: tokens.spacingVerticalL,
-        maxWidth: '480px',
+        marginBottom: tokens.spacingVerticalM,
+        padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+        backgroundColor: tokens.colorNeutralBackground2,
+        borderRadius: tokens.borderRadiusMedium,
+    },
+    toolbarLeft: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        gap: tokens.spacingHorizontalS,
+    },
+    toolbarRight: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: tokens.spacingHorizontalS,
     },
     results: {
         display: 'flex',
@@ -33,8 +70,21 @@ const useStyles = makeStyles({
     card: {
         padding: tokens.spacingVerticalM,
     },
+    cardHeader: {
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: tokens.spacingHorizontalS,
+    },
+    cardMeta: {
+        flex: 1,
+    },
+    about: {
+        marginTop: tokens.spacingVerticalXS,
+        color: tokens.colorNeutralForeground2,
+    },
     badges: {
         display: 'flex',
+        flexWrap: 'wrap',
         gap: tokens.spacingHorizontalXS,
         marginTop: tokens.spacingVerticalXS,
     },
@@ -44,55 +94,239 @@ const useStyles = makeStyles({
         flexDirection: 'column',
         gap: tokens.spacingVerticalXXS,
     },
+    pagination: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: tokens.spacingHorizontalM,
+        marginTop: tokens.spacingVerticalL,
+    },
+    listBox: {
+        display: 'flex',
+        flexDirection: 'column',
+        maxHeight: '240px',
+        overflowY: 'auto',
+        marginTop: tokens.spacingVerticalXS,
+        marginBottom: tokens.spacingVerticalS,
+    },
+    banner: {
+        marginBottom: tokens.spacingVerticalM,
+    },
+    listLinks: {
+        display: 'inline-flex',
+        gap: tokens.spacingHorizontalS,
+        marginLeft: tokens.spacingHorizontalS,
+    },
 });
 
-/**
- * docs/06-pagejaunes-integration.md §6.7 — Email Import Workflow (search step).
- * The "import selected emails as recipients" action is wired once the
- * Recipients module's create-recipient service exists (docs/34-roadmap.md
- * build order places PageJaunes before Recipients) — this page currently
- * covers search/browse only.
- */
 export default function PageJaunesSearch() {
     const styles = useStyles();
     const t = useText();
 
-    const [query, setQuery] = useState('');
+    const [filters, setFilters] = useState<PageJaunesSearchParams>(EMPTY_PAGEJAUNES_FILTERS);
+    const [activeFilters, setActiveFilters] = useState<PageJaunesSearchParams | null>(null);
     const [results, setResults] = useState<PageJaunesCompany[]>([]);
+    const [meta, setMeta] = useState<PageJaunesSearchMeta>({ current_page: 1, per_page: 25, total: 0, last_page: 1 });
     const [loading, setLoading] = useState(false);
     const [searched, setSearched] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-    async function handleSearch(event: FormEvent) {
-        event.preventDefault();
-        if (query.trim() === '') {
-            return;
-        }
+    const [selected, setSelected] = useState<Record<number, PageJaunesCompany>>({});
+    const [assignOpen, setAssignOpen] = useState(false);
+    const [lists, setLists] = useState<ContactList[] | null>(null);
+    const [listQuery, setListQuery] = useState('');
+    const [selectedListIds, setSelectedListIds] = useState<string[]>([]);
+    const [newListName, setNewListName] = useState('');
+    const [assigning, setAssigning] = useState(false);
+    const [assignError, setAssignError] = useState<string | null>(null);
+    const [assignSuccess, setAssignSuccess] = useState<PageJaunesImportResult | null>(null);
+
+    useEffect(() => {
+        if (!assignOpen) return;
+        const handle = window.setTimeout(() => {
+            fetchRecipientLists(listQuery)
+                .then(setLists)
+                .catch(() => setLists([]));
+        }, 200);
+        return () => window.clearTimeout(handle);
+    }, [assignOpen, listQuery]);
+
+    async function runSearch(nextFilters: PageJaunesSearchParams, page = 1) {
         setLoading(true);
+        setError(null);
         try {
-            const companies = await searchPageJaunesCompanies(query);
-            setResults(companies);
+            const response = await searchPageJaunes({ ...nextFilters, page });
+            setResults(response.data);
+            setMeta(response.meta);
+            setActiveFilters(nextFilters);
             setSearched(true);
+        } catch (e) {
+            setError(importErrorMessage(e, t.common.genericError));
         } finally {
             setLoading(false);
         }
     }
 
+    function handleReset() {
+        setFilters(EMPTY_PAGEJAUNES_FILTERS);
+        setActiveFilters(null);
+        setResults([]);
+        setMeta({ current_page: 1, per_page: 25, total: 0, last_page: 1 });
+        setSearched(false);
+        setError(null);
+    }
+
+    const selectableOnPage = useMemo(() => results.filter((c) => c.emails.length > 0), [results]);
+    const allPageSelected =
+        selectableOnPage.length > 0 && selectableOnPage.every((c) => selected[c.external_id] !== undefined);
+
+    const selectedCompanies = useMemo(
+        () => Object.values(selected).filter((c) => c.emails.length > 0),
+        [selected],
+    );
+    const selectedContacts = useMemo(
+        () =>
+            selectedCompanies.flatMap((c) =>
+                c.emails.map((e) => ({
+                    email: e.email,
+                    company_name: c.company_name ?? c.abv_company_name,
+                    external_id: c.external_id,
+                })),
+            ),
+        [selectedCompanies],
+    );
+
+    function toggleCompany(company: PageJaunesCompany, checked: boolean) {
+        setSelected((prev) => {
+            const next = { ...prev };
+            if (checked) {
+                next[company.external_id] = company;
+            } else {
+                delete next[company.external_id];
+            }
+            return next;
+        });
+    }
+
+    function toggleSelectPage() {
+        setSelected((prev) => {
+            const next = { ...prev };
+            if (allPageSelected) {
+                for (const c of selectableOnPage) {
+                    delete next[c.external_id];
+                }
+            } else {
+                for (const c of selectableOnPage) {
+                    next[c.external_id] = c;
+                }
+            }
+            return next;
+        });
+    }
+
+    async function handleAssign() {
+        if (selectedContacts.length === 0) return;
+        setAssigning(true);
+        setAssignError(null);
+        try {
+            const result = await importPageJaunesToLists({
+                external_ids: selectedCompanies.map((c) => c.external_id),
+                contacts: selectedContacts,
+                list_ids: selectedListIds,
+                new_list: newListName.trim() === '' ? null : { name: newListName.trim() },
+            });
+            setAssignSuccess(result);
+            setAssignOpen(false);
+            setSelected({});
+            setSelectedListIds([]);
+            setNewListName('');
+        } catch (e) {
+            setAssignError(importErrorMessage(e, t.common.genericError));
+        } finally {
+            setAssigning(false);
+        }
+    }
+
+    const canSubmitAssign =
+        !assigning && selectedContacts.length > 0 && (selectedListIds.length > 0 || newListName.trim() !== '');
+
     return (
         <AppShell>
             <Head title={t.pagejaunes.title} />
             <PageHelp topic="pagejaunes-search" title={t.pagejaunes.title} />
-            <form className={styles.searchBar} onSubmit={handleSearch}>
-                <Input
-                    contentBefore={<SearchRegular />}
-                    placeholder={t.pagejaunes.searchPlaceholder}
-                    value={query}
-                    onChange={(_, data) => setQuery(data.value)}
-                    style={{ flex: 1 }}
-                />
-                <Button appearance="primary" type="submit" disabled={loading}>
-                    {t.pagejaunes.search}
-                </Button>
-            </form>
+
+            <PageJaunesFiltersBar
+                value={filters}
+                loading={loading}
+                onChange={setFilters}
+                onSearch={(f) => void runSearch(f, 1)}
+                onReset={handleReset}
+            />
+
+            {error && (
+                <MessageBar intent="error" className={styles.banner}>
+                    <MessageBarBody>{error}</MessageBarBody>
+                </MessageBar>
+            )}
+
+            {assignSuccess && (
+                <MessageBar intent="success" className={styles.banner}>
+                    <MessageBarBody>
+                        {t.pagejaunes.assignSuccess
+                            .replace('{count}', String(assignSuccess.total_contacts))
+                            .replace('{lists}', assignSuccess.lists.map((l) => `${l.name} (+${l.added})`).join(', '))}
+                        <span className={styles.listLinks}>
+                            {assignSuccess.lists.map((l) => (
+                                <Link key={l.id} href={`/contacts/lists/${l.id}`}>
+                                    {t.pagejaunes.viewList}: {l.name}
+                                </Link>
+                            ))}
+                        </span>
+                    </MessageBarBody>
+                </MessageBar>
+            )}
+
+            {(searched || selectedCompanies.length > 0) && !loading && (
+                <div className={styles.toolbar}>
+                    <div className={styles.toolbarLeft}>
+                        {searched && (
+                            <Text weight="semibold">
+                                {t.pagejaunes.resultsCount.replace('{count}', String(meta.total))}
+                            </Text>
+                        )}
+                        {selectableOnPage.length > 0 && (
+                            <Button size="small" appearance="subtle" onClick={toggleSelectPage}>
+                                {allPageSelected ? t.pagejaunes.clearSelection : t.pagejaunes.selectAllPage}
+                            </Button>
+                        )}
+                        {selectedCompanies.length > 0 && (
+                            <>
+                                <Text size={200}>
+                                    {t.pagejaunes.selectedSummary
+                                        .replace('{companies}', String(selectedCompanies.length))
+                                        .replace('{emails}', String(selectedContacts.length))}
+                                </Text>
+                                <Button size="small" appearance="subtle" onClick={() => setSelected({})}>
+                                    {t.pagejaunes.clearSelection}
+                                </Button>
+                            </>
+                        )}
+                    </div>
+                    <div className={styles.toolbarRight}>
+                        <Button
+                            appearance="primary"
+                            icon={<PeopleListRegular />}
+                            disabled={selectedContacts.length === 0}
+                            onClick={() => {
+                                setAssignError(null);
+                                setAssignOpen(true);
+                            }}
+                        >
+                            {t.pagejaunes.assignToList} ({selectedContacts.length})
+                        </Button>
+                    </div>
+                </div>
+            )}
 
             {loading && <Spinner label={t.common.loading} />}
 
@@ -100,32 +334,133 @@ export default function PageJaunesSearch() {
             {!loading && !searched && <Text>{t.pagejaunes.emptyQuery}</Text>}
 
             <div className={styles.results}>
-                {results.map((company) => (
-                    <Card key={company.external_id} className={styles.card}>
-                        <Title3>{company.company_name ?? company.abv_company_name}</Title3>
-                        <Text block>
-                            {[company.locality_label, company.wilaya_label].filter(Boolean).join(', ')}
-                        </Text>
-                        {company.address && <Text block>{company.address}</Text>}
-                        <div className={styles.badges}>
-                            {company.is_distributor && <Badge appearance="tint">Distributeur</Badge>}
-                            {company.is_exporter && <Badge appearance="tint">Exportateur</Badge>}
-                            {company.is_importer && <Badge appearance="tint">Importateur</Badge>}
-                            {company.is_producer && <Badge appearance="tint">Producteur</Badge>}
-                        </div>
-                        <div className={styles.emails}>
-                            {company.emails.length === 0 && (
-                                <Badge color="danger" appearance="tint">
-                                    {t.pagejaunes.noEmail}
-                                </Badge>
-                            )}
-                            {company.emails.map((email) => (
-                                <Text key={email.external_id}>{email.email}</Text>
-                            ))}
-                        </div>
-                    </Card>
-                ))}
+                {results.map((company) => {
+                    const hasEmails = company.emails.length > 0;
+                    const isChecked = selected[company.external_id] !== undefined;
+                    return (
+                        <Card key={company.external_id} className={styles.card}>
+                            <div className={styles.cardHeader}>
+                                <Checkbox
+                                    checked={isChecked}
+                                    disabled={!hasEmails}
+                                    aria-label={company.company_name ?? company.abv_company_name ?? company.code}
+                                    onChange={(_, d) => toggleCompany(company, Boolean(d.checked))}
+                                />
+                                <div className={styles.cardMeta}>
+                                    <Title3>{company.company_name ?? company.abv_company_name}</Title3>
+                                    <Text block>
+                                        {[company.legal_form_label, company.locality_label, company.wilaya_label]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </Text>
+                                    {company.address && <Text block>{company.address}</Text>}
+                                    {company.about && (
+                                        <Text block size={200} className={styles.about}>
+                                            {company.about}
+                                        </Text>
+                                    )}
+                                    <div className={styles.badges}>
+                                        {company.is_distributor && <Badge appearance="tint">{t.pagejaunes.distributor}</Badge>}
+                                        {company.is_exporter && <Badge appearance="tint">{t.pagejaunes.exporter}</Badge>}
+                                        {company.is_importer && <Badge appearance="tint">{t.pagejaunes.importer}</Badge>}
+                                        {company.is_producer && <Badge appearance="tint">{t.pagejaunes.producer}</Badge>}
+                                    </div>
+                                    <div className={styles.emails}>
+                                        {!hasEmails && (
+                                            <Badge color="danger" appearance="tint">
+                                                {t.pagejaunes.noEmail}
+                                            </Badge>
+                                        )}
+                                        {company.emails.map((email) => (
+                                            <Text key={email.external_id}>{email.email}</Text>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </Card>
+                    );
+                })}
             </div>
+
+            {!loading && searched && meta.last_page > 1 && activeFilters && (
+                <div className={styles.pagination}>
+                    <Button
+                        icon={<ChevronLeftRegular />}
+                        disabled={meta.current_page <= 1}
+                        onClick={() => void runSearch(activeFilters, meta.current_page - 1)}
+                    >
+                        {t.pagejaunes.previous}
+                    </Button>
+                    <Text>
+                        {t.pagejaunes.pageOf
+                            .replace('{page}', String(meta.current_page))
+                            .replace('{lastPage}', String(meta.last_page))}
+                    </Text>
+                    <Button
+                        icon={<ChevronRightRegular />}
+                        iconPosition="after"
+                        disabled={meta.current_page >= meta.last_page}
+                        onClick={() => void runSearch(activeFilters, meta.current_page + 1)}
+                    >
+                        {t.pagejaunes.next}
+                    </Button>
+                </div>
+            )}
+
+            <Dialog open={assignOpen} onOpenChange={(_, d) => !assigning && setAssignOpen(d.open)}>
+                <DialogSurface>
+                    <DialogBody>
+                        <DialogTitle>{t.pagejaunes.assignDialogTitle}</DialogTitle>
+                        <DialogContent>
+                            <Text block style={{ marginBottom: tokens.spacingVerticalS }}>
+                                {t.pagejaunes.assignDialogBody.replace('{emails}', String(selectedContacts.length))}
+                            </Text>
+                            {assignError && (
+                                <MessageBar intent="error" style={{ marginBottom: tokens.spacingVerticalS }}>
+                                    <MessageBarBody>{assignError}</MessageBarBody>
+                                </MessageBar>
+                            )}
+                            <Field label={t.imports.wizard.addToLists}>
+                                <Input
+                                    placeholder={t.common.searchPlaceholder}
+                                    value={listQuery}
+                                    onChange={(_, d) => setListQuery(d.value)}
+                                />
+                            </Field>
+                            {lists === null && <Spinner label={t.common.loading} />}
+                            <div className={styles.listBox}>
+                                {(lists ?? []).map((list) => (
+                                    <Checkbox
+                                        key={list.id}
+                                        checked={selectedListIds.includes(list.id)}
+                                        label={`${list.name} (${list.contact_count})`}
+                                        onChange={(_, d) =>
+                                            setSelectedListIds((prev) =>
+                                                d.checked ? [...prev, list.id] : prev.filter((id) => id !== list.id),
+                                            )
+                                        }
+                                    />
+                                ))}
+                            </div>
+                            <Field label={t.imports.wizard.createList}>
+                                <Input
+                                    placeholder={t.imports.wizard.newListName}
+                                    value={newListName}
+                                    onChange={(_, d) => setNewListName(d.value)}
+                                />
+                            </Field>
+                        </DialogContent>
+                        <DialogActions>
+                            <Button appearance="secondary" disabled={assigning} onClick={() => setAssignOpen(false)}>
+                                {t.common.cancel}
+                            </Button>
+                            <Button appearance="primary" disabled={!canSubmitAssign} onClick={() => void handleAssign()}>
+                                {assigning ? t.common.loading : t.pagejaunes.assignSubmit}
+                            </Button>
+                        </DialogActions>
+                    </DialogBody>
+                </DialogSurface>
+            </Dialog>
         </AppShell>
     );
 }

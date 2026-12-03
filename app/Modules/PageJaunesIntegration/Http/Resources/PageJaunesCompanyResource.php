@@ -35,6 +35,7 @@ class PageJaunesCompanyResource extends JsonResource
             'wilaya_label' => $dto->wilayaLabel,
             'locality_label' => $dto->localityLabel,
             'address' => $dto->address,
+            'about' => $dto->about,
             'is_distributor' => $dto->isDistributor,
             'is_exporter' => $dto->isExporter,
             'is_importer' => $dto->isImporter,

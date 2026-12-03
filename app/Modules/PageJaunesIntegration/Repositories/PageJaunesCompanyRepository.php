@@ -26,18 +26,146 @@ class PageJaunesCompanyRepository
      */
     public function search(string $query, int $limit = 25, int $offset = 0): Collection
     {
-        $rows = $this->baseQuery()
-            ->where(function ($q) use ($query): void {
-                $q->where('companies.company_name', 'like', "%{$query}%")
-                    ->orWhere('companies.abv_company_name', 'like', "%{$query}%")
-                    ->orWhere('companies.code', $query);
-            })
+        return $this->searchFiltered(['q' => $query], $limit, $offset)['items'];
+    }
+
+    /**
+     * @param  array{
+     *     q?: string|null,
+     *     sector?: string|null,
+     *     wilaya?: string|null,
+     *     locality?: string|null,
+     *     legal_form?: string|null,
+     *     is_distributor?: bool,
+     *     is_exporter?: bool,
+     *     is_importer?: bool,
+     *     is_producer?: bool,
+     *     has_email?: bool,
+     * }  $filters
+     * @return array{items: Collection<int, PageJaunesCompanyDto>, total: int}
+     */
+    public function searchFiltered(array $filters, int $limit = 25, int $offset = 0): array
+    {
+        $queryBuilder = $this->applyFilters($this->baseQuery(), $filters);
+
+        $total = (clone $queryBuilder)->count('companies.id');
+
+        $rows = $queryBuilder
             ->orderBy('companies.company_name')
             ->offset($offset)
             ->limit($limit)
             ->get();
 
-        return $this->hydrateMany($rows);
+        return [
+            'items' => $this->hydrateMany($rows),
+            'total' => $total,
+        ];
+    }
+
+    /**
+     * Distinct lookup labels for filter dropdowns (wilayas, legal forms).
+     *
+     * @return array{wilayas: list<string>, legal_forms: list<string>}
+     */
+    public function getFilterOptions(): array
+    {
+        try {
+            $wilayas = DB::connection(self::CONNECTION)
+                ->table('wilayas')
+                ->whereNotNull('description_fr')
+                ->where('description_fr', '!=', '')
+                ->distinct()
+                ->orderBy('description_fr')
+                ->pluck('description_fr')
+                ->map(fn ($v) => (string) $v)
+                ->values()
+                ->all();
+
+            $legalForms = DB::connection(self::CONNECTION)
+                ->table('legal_forms')
+                ->whereNotNull('label')
+                ->where('label', '!=', '')
+                ->distinct()
+                ->orderBy('label')
+                ->pluck('label')
+                ->map(fn ($v) => (string) $v)
+                ->values()
+                ->all();
+
+            return [
+                'wilayas' => $wilayas,
+                'legal_forms' => $legalForms,
+            ];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return ['wilayas' => [], 'legal_forms' => []];
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyFilters($queryBuilder, array $filters)
+    {
+        $q = trim((string) ($filters['q'] ?? ''));
+        if ($q !== '') {
+            $queryBuilder->where(function ($sub) use ($q): void {
+                $sub->where('companies.company_name', 'like', "%{$q}%")
+                    ->orWhere('companies.abv_company_name', 'like', "%{$q}%")
+                    ->orWhere('companies.code', $q)
+                    ->orWhere('companies.about', 'like', "%{$q}%");
+            });
+        }
+
+        $sector = trim((string) ($filters['sector'] ?? ''));
+        if ($sector !== '') {
+            $queryBuilder->where(function ($sub) use ($sector): void {
+                $sub->where('companies.about', 'like', "%{$sector}%")
+                    ->orWhere('companies.company_name', 'like', "%{$sector}%")
+                    ->orWhere('companies.abv_company_name', 'like', "%{$sector}%")
+                    ->orWhere('companies.code', 'like', "%{$sector}%");
+            });
+        }
+
+        $wilaya = trim((string) ($filters['wilaya'] ?? ''));
+        if ($wilaya !== '') {
+            $queryBuilder->where('wilayas.description_fr', 'like', "%{$wilaya}%");
+        }
+
+        $locality = trim((string) ($filters['locality'] ?? ''));
+        if ($locality !== '') {
+            $queryBuilder->where('localities.description_fr', 'like', "%{$locality}%");
+        }
+
+        $legalForm = trim((string) ($filters['legal_form'] ?? ''));
+        if ($legalForm !== '') {
+            $queryBuilder->where('legal_forms.label', 'like', "%{$legalForm}%");
+        }
+
+        if (! empty($filters['is_distributor'])) {
+            $queryBuilder->where('companies.distributor', 1);
+        }
+        if (! empty($filters['is_exporter'])) {
+            $queryBuilder->where('companies.exportation', 1);
+        }
+        if (! empty($filters['is_importer'])) {
+            $queryBuilder->where('companies.importation', 1);
+        }
+        if (! empty($filters['is_producer'])) {
+            $queryBuilder->where('companies.producer', 1);
+        }
+
+        if (! empty($filters['has_email'])) {
+            $queryBuilder->whereExists(function ($sub): void {
+                $sub->selectRaw('1')
+                    ->from('emails')
+                    ->whereColumn('emails.company_id', 'companies.id')
+                    ->whereNull('emails.deleted_at');
+            });
+        }
+
+        return $queryBuilder;
     }
 
     public function findByExternalId(int $companyId): ?PageJaunesCompanyDto
