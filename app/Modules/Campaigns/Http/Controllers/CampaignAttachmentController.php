@@ -26,6 +26,21 @@ class CampaignAttachmentController extends Controller
 
     public const MAX_TOTAL_BYTES = 10 * 1024 * 1024; // 10 Mo
 
+    private const DETAIL_RELATIONS = [
+        'template',
+        'recipientList',
+        'segment',
+        'folder',
+        'createdBy',
+        'approvedBy',
+        'clonedFrom',
+        'parentCampaign',
+        'singleSmtpAccount',
+        'winnerVariant',
+        'attachment',
+        'attachments',
+    ];
+
     public function store(Request $request, Campaign $campaign): JsonResponse
     {
         $this->authorize('update', $campaign);
@@ -66,7 +81,7 @@ class CampaignAttachmentController extends Controller
             }
         });
 
-        return (new CampaignDetailResource($campaign->fresh()->load(['sender', 'folder', 'winnerVariant'])))
+        return (new CampaignDetailResource($campaign->fresh()->load(self::DETAIL_RELATIONS)))
             ->response()
             ->setStatusCode(201);
     }
@@ -94,7 +109,7 @@ class CampaignAttachmentController extends Controller
             }
         });
 
-        return new CampaignDetailResource($campaign->fresh()->load(['sender', 'folder', 'winnerVariant']));
+        return new CampaignDetailResource($campaign->fresh()->load(self::DETAIL_RELATIONS));
     }
 
     private function assertEditable(Campaign $campaign): void
