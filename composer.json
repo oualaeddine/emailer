@@ -8,6 +8,7 @@
     "require": {
         "php": "^8.2",
         "bacon/bacon-qr-code": "^3.1",
+        "dompdf/dompdf": "^3.1",
         "geoip2/geoip2": "^3.4",
         "inertiajs/inertia-laravel": "^3.1",
         "laravel/framework": "^12.0",

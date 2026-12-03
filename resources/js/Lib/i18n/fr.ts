@@ -1375,6 +1375,8 @@ export const fr = {
         title: 'Rapport',
         export: 'Exporter',
         exportTab: 'Exporter cet onglet (CSV)',
+        exportPdf: 'Rapport PDF',
+        exportPdfTooltip: 'Télécharger le rapport de performance en PDF',
         compare: 'Comparer',
         compareTitle: 'Comparer des campagnes',
         compareSelect: 'Sélectionnez de 2 à 5 campagnes',

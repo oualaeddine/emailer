@@ -45,6 +45,10 @@ export function reportExportUrl(campaignId: Uuid, tab: ReportTab): string {
     return `/api/v1/campaigns/${campaignId}/report/export?tab=${encodeURIComponent(tab)}`;
 }
 
+export function reportPdfUrl(campaignId: Uuid): string {
+    return `/api/v1/campaigns/${campaignId}/report/pdf`;
+}
+
 function filenameFromDisposition(header: unknown): string | null {
     if (typeof header !== 'string') {
         return null;
@@ -62,14 +66,8 @@ function filenameFromDisposition(header: unknown): string | null {
     return plain ? plain[1] : null;
 }
 
-/**
- * GET /campaigns/{id}/report/export?tab= — `text/csv` (`;`, UTF-8 BOM). Downloaded
- * through axios (session cookie + XSRF) and saved with the server's filename.
- */
-export async function downloadReportExport(campaignId: Uuid, tab: ReportTab, fallbackName: string): Promise<void> {
-    const response = await axios.get<Blob>(reportExportUrl(campaignId, tab), { responseType: 'blob' });
-    const filename = filenameFromDisposition(response.headers['content-disposition']) ?? fallbackName;
-    const url = URL.createObjectURL(response.data);
+function triggerBlobDownload(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = filename;
@@ -77,6 +75,25 @@ export async function downloadReportExport(campaignId: Uuid, tab: ReportTab, fal
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * GET /campaigns/{id}/report/export?tab= — `text/csv` (`;`, UTF-8 BOM). Downloaded
+ * through axios (session cookie + XSRF) and saved with the server's filename.
+ */
+export async function downloadReportExport(campaignId: Uuid, tab: ReportTab, fallbackName: string): Promise<void> {
+    const response = await axios.get<Blob>(reportExportUrl(campaignId, tab), { responseType: 'blob' });
+    const filename = filenameFromDisposition(response.headers['content-disposition']) ?? fallbackName;
+    triggerBlobDownload(response.data, filename);
+}
+
+/**
+ * GET /campaigns/{id}/report/pdf — `application/pdf` performance report.
+ */
+export async function downloadReportPdf(campaignId: Uuid, fallbackName: string): Promise<void> {
+    const response = await axios.get<Blob>(reportPdfUrl(campaignId), { responseType: 'blob' });
+    const filename = filenameFromDisposition(response.headers['content-disposition']) ?? fallbackName;
+    triggerBlobDownload(response.data, filename);
 }
 
 /** GET /campaigns/compare?ids=a,b (2–5 campaigns). */

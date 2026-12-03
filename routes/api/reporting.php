@@ -40,6 +40,8 @@ Route::get('campaigns/{campaign}/report/contacts', [ReportController::class, 'co
 Route::post('campaigns/{campaign}/report/segment', [ReportController::class, 'segment']);
 Route::get('campaigns/{campaign}/report/export', [ReportExportController::class, 'campaign'])
     ->middleware(\App\Modules\Transactional\Http\Middleware\RequireApiScope::class.':campaigns:read');
+Route::get('campaigns/{campaign}/report/pdf', [ReportExportController::class, 'campaignPdf'])
+    ->middleware(\App\Modules\Transactional\Http\Middleware\RequireApiScope::class.':campaigns:read');
 
 // `campaigns/compare` is kept out of `campaigns/{campaign}` by the global UUID
 // pattern registered in AppServiceProvider::boot (Wave 3 gate).

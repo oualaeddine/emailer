@@ -8,8 +8,11 @@ use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Campaigns\Models\Campaign;
 use App\Modules\Reporting\Http\Requests\ReportExportRequest;
 use App\Modules\Reporting\Http\Requests\StatisticsQueryRequest;
+use App\Modules\Reporting\Services\CampaignPdfReportService;
 use App\Modules\Reporting\Services\ReportExportService;
 use App\Modules\Reporting\Services\ReportQueryService;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -40,6 +43,28 @@ class ReportExportController extends Controller
         ]);
 
         return $this->download($sections, $filename);
+    }
+
+    public function campaignPdf(Request $request, Campaign $campaign, CampaignPdfReportService $pdfReports): Response
+    {
+        Gate::authorize(PermissionName::ReportingExport->value);
+        $this->reports->assertReportable($campaign);
+
+        $validated = $request->validate([
+            'organization' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $filename = $pdfReports->filename($campaign);
+        $pdf = $pdfReports->render($campaign, $validated['organization'] ?? null);
+
+        $this->audit->record('report.exported', $campaign, $request->user(), null, [
+            'scope' => 'campaign', 'format' => 'pdf', 'filename' => $filename,
+        ]);
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
     }
 
     public function statistics(StatisticsQueryRequest $request): StreamedResponse

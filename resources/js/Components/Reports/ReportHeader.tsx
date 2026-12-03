@@ -19,7 +19,7 @@ import { useText } from '@/Hooks/useText';
 import { formatDateTime, formatText } from '@/Components/Campaigns/campaignUi';
 import { MergeTagText } from '@/Components/Campaigns/MergeTagText';
 import { EmailFrame } from '@/Components/Campaigns/EmailFrame';
-import { ExportButton } from '@/Components/Reports/ExportButton';
+import { ExportButton, PdfExportButton } from '@/Components/Reports/ExportButton';
 import { headerSentAt, reportMissingText } from '@/Components/Reports/reportUi';
 import type { ReportCampaignHeader, ReportTab } from '@/Lib/types/reports';
 
@@ -138,6 +138,7 @@ export function ReportHeader({ campaignId, campaign, tab, onCompare, onViewEmail
                     )}
                 </div>
                 <div className={styles.actions}>
+                    <PdfExportButton campaignId={campaignId} campaignName={campaign?.name ?? campaignId} onError={onError} />
                     <ExportButton campaignId={campaignId} campaignName={campaign?.name ?? campaignId} tab={tab} onError={onError} />
                     <Button icon={<DataHistogramRegular />} onClick={onCompare}>
                         {t.campaignReport.compare}
