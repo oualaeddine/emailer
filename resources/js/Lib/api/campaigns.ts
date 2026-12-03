@@ -142,6 +142,24 @@ export async function createCampaignV2(payload: CampaignCreateInput): Promise<Ca
     return response.data.data;
 }
 
+export async function uploadCampaignAttachment(campaignId: string, file: File): Promise<CampaignV2Detail> {
+    const form = new FormData();
+    form.append('file', file);
+    const response = await axios.post<DataItem<CampaignV2Detail>>(`/api/v1/campaigns/${campaignId}/attachments`, form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    return response.data.data;
+}
+
+export async function deleteCampaignAttachment(campaignId: string, attachmentId: string): Promise<CampaignV2Detail> {
+    const response = await axios.delete<DataItem<CampaignV2Detail>>(
+        `/api/v1/campaigns/${campaignId}/attachments/${attachmentId}`,
+    );
+
+    return response.data.data;
+}
+
 export async function updateCampaignV2(id: string, payload: CampaignUpdateInput): Promise<CampaignV2Detail> {
     const response = await axios.patch<DataItem<CampaignV2Detail>>(`/api/v1/campaigns/${id}`, payload);
 

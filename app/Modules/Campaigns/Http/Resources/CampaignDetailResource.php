@@ -49,6 +49,7 @@ class CampaignDetailResource extends CampaignResource
             'mirror_link_enabled' => (bool) $this->mirror_link_enabled,
             'inline_images' => (bool) $this->inline_images,
             'attachment' => $this->attachmentPayload(),
+            'attachments' => $this->attachmentsPayload(),
             'email_expiration' => $this->email_expiration_duration !== null
                 ? ['duration' => (int) $this->email_expiration_duration, 'unit' => $this->email_expiration_unit]
                 : null,
@@ -115,17 +116,29 @@ class CampaignDetailResource extends CampaignResource
      */
     private function attachmentPayload(): ?array
     {
-        if ($this->attachment_id === null) {
-            return null;
-        }
+        $first = $this->attachmentsPayload()[0] ?? null;
 
-        $row = DB::table('attachments')->where('id', $this->attachment_id)->first();
-
-        return $row === null ? null : [
-            'id' => (string) $row->uuid,
-            'filename' => (string) $row->original_filename,
-            'size' => (int) $row->size_bytes,
+        return $first === null ? null : [
+            'id' => $first['id'],
+            'filename' => $first['filename'],
+            'size' => $first['size'],
         ];
+    }
+
+    /**
+     * @return list<array{id: string, filename: string, size: int, mime_type: string}>
+     */
+    private function attachmentsPayload(): array
+    {
+        return $this->resource->allAttachments()
+            ->map(fn ($att) => [
+                'id' => (string) $att->uuid,
+                'filename' => (string) $att->original_filename,
+                'size' => (int) $att->size_bytes,
+                'mime_type' => (string) $att->mime_type,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

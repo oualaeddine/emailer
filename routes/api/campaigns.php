@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Campaigns\Http\Controllers\CampaignAttachmentController;
 use App\Modules\Campaigns\Http\Controllers\CampaignController;
 use App\Modules\Campaigns\Http\Controllers\CampaignFolderController;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,8 @@ Route::delete('campaign-folders/{folder}', [CampaignFolderController::class, 'de
 Route::get('campaigns/{campaign}', [CampaignController::class, 'show']);
 Route::patch('campaigns/{campaign}', [CampaignController::class, 'update']);
 Route::delete('campaigns/{campaign}', [CampaignController::class, 'destroy']);
+Route::post('campaigns/{campaign}/attachments', [CampaignAttachmentController::class, 'store']);
+Route::delete('campaigns/{campaign}/attachments/{attachment:uuid}', [CampaignAttachmentController::class, 'destroy']);
 Route::put('campaigns/{campaign}/design', [CampaignController::class, 'saveDesign']);
 Route::post('campaigns/{campaign}/design/copy', [CampaignController::class, 'copyDesign']);
 Route::get('campaigns/{campaign}/preview', [CampaignController::class, 'preview']);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     Button,
     Checkbox,
@@ -28,10 +28,12 @@ import {
 import { AttachRegular } from '@fluentui/react-icons';
 import { useText } from '@/Hooks/useText';
 import {
+    deleteCampaignAttachment,
     fetchCampaignFolders,
     fetchUnsubscribePages,
     fetchUpdateProfileForms,
     updateCampaignV2,
+    uploadCampaignAttachment,
     type NamedOption,
 } from '@/Lib/api/campaigns';
 import { fetchSmtpAccounts } from '@/Lib/api/smtp';
@@ -154,6 +156,8 @@ export function AdvancedSettingsDialog({ open, campaign, onClose, onSaved }: Adv
     const [profileForms, setProfileForms] = useState<NamedOption[]>([]);
     const [smtpAccounts, setSmtpAccounts] = useState<SmtpAccount[]>([]);
     const [saving, setSaving] = useState(false);
+    const [uploadingAttachment, setUploadingAttachment] = useState(false);
+    const attachmentInputRef = useRef<HTMLInputElement>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [error, setError] = useState<string | null>(null);
 
@@ -247,7 +251,48 @@ export function AdvancedSettingsDialog({ open, campaign, onClose, onSaved }: Adv
         term: s.utmTerm,
         id: s.utmId,
     };
-    const attachment = form.attachmentRemoved ? null : campaign.attachment;
+    const attachmentsList = form.attachmentRemoved
+        ? []
+        : campaign.attachments && campaign.attachments.length > 0
+          ? campaign.attachments
+          : campaign.attachment
+            ? [campaign.attachment]
+            : [];
+
+    async function handleAttachmentFiles(files: FileList | null) {
+        if (!files || files.length === 0) return;
+        setUploadingAttachment(true);
+        setError(null);
+        try {
+            let latest = campaign;
+            for (const file of Array.from(files)) {
+                latest = await uploadCampaignAttachment(campaign.id, file);
+            }
+            set('attachmentRemoved', false);
+            onSaved(latest);
+        } catch (err) {
+            const validation = apiValidationErrors(err);
+            setError(Object.values(validation)[0] ?? apiErrorMessage(err));
+        } finally {
+            setUploadingAttachment(false);
+            if (attachmentInputRef.current) {
+                attachmentInputRef.current.value = '';
+            }
+        }
+    }
+
+    async function handleRemoveAttachment(attachmentId: string) {
+        setUploadingAttachment(true);
+        setError(null);
+        try {
+            const updated = await deleteCampaignAttachment(campaign.id, attachmentId);
+            onSaved(updated);
+        } catch (err) {
+            setError(apiErrorMessage(err));
+        } finally {
+            setUploadingAttachment(false);
+        }
+    }
 
     return (
         <Dialog open={open} onOpenChange={(_, data) => !data.open && !saving && onClose()}>
@@ -383,18 +428,51 @@ export function AdvancedSettingsDialog({ open, campaign, onClose, onSaved }: Adv
                         {/* Contenu de l'e-mail */}
                         <div className={styles.section}>
                             <Field label={s.attachment}>
-                                {attachment ? (
-                                    <div className={styles.inline}>
-                                        <Text>
-                                            <AttachRegular /> {attachment.filename} ({new Intl.NumberFormat('fr-FR', { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 0 }).format(attachment.size / 1024)})
-                                        </Text>
-                                        <Button appearance="subtle" onClick={() => set('attachmentRemoved', true)}>
-                                            {t.common.remove}
-                                        </Button>
+                                {attachmentsList.length > 0 ? (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS }}>
+                                        {attachmentsList.map((att) => (
+                                            <div key={att.id} className={styles.inline}>
+                                                <Text>
+                                                    <AttachRegular /> {att.filename} (
+                                                    {new Intl.NumberFormat('fr-FR', {
+                                                        style: 'unit',
+                                                        unit: 'kilobyte',
+                                                        maximumFractionDigits: 0,
+                                                    }).format(att.size / 1024)}
+                                                    )
+                                                </Text>
+                                                <Button
+                                                    appearance="subtle"
+                                                    size="small"
+                                                    disabled={uploadingAttachment}
+                                                    onClick={() => void handleRemoveAttachment(att.id)}
+                                                >
+                                                    {t.common.remove}
+                                                </Button>
+                                            </div>
+                                        ))}
                                     </div>
                                 ) : (
                                     <Text className={styles.muted}>{t.common.none}</Text>
                                 )}
+                                <div style={{ marginTop: tokens.spacingVerticalXS }}>
+                                    <input
+                                        ref={attachmentInputRef}
+                                        type="file"
+                                        multiple
+                                        style={{ display: 'none' }}
+                                        onChange={(e) => void handleAttachmentFiles(e.target.files)}
+                                    />
+                                    <Button
+                                        appearance="secondary"
+                                        size="small"
+                                        icon={<AttachRegular />}
+                                        disabled={uploadingAttachment || saving}
+                                        onClick={() => attachmentInputRef.current?.click()}
+                                    >
+                                        {uploadingAttachment ? t.common.loading : s.attachmentAdd}
+                                    </Button>
+                                </div>
                             </Field>
                             <Switch checked={form.mirror} label={s.mirrorLink} onChange={(_, data) => set('mirror', data.checked)} />
                             <Switch

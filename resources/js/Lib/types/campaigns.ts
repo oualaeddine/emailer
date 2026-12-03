@@ -226,6 +226,7 @@ export interface CampaignAttachmentRef {
     id: string;
     filename: string;
     size: number;
+    mime_type?: string;
 }
 
 export interface EmailExpiration {
@@ -256,6 +257,7 @@ export interface CampaignV2Detail extends CampaignV2 {
     mirror_link_enabled: boolean;
     inline_images: boolean;
     attachment: CampaignAttachmentRef | null;
+    attachments?: CampaignAttachmentRef[];
     email_expiration: EmailExpiration | null;
     unsubscribe_page_id: string | null;
     update_profile_form_id: string | null;

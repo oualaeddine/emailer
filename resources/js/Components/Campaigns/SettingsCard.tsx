@@ -47,9 +47,12 @@ export function SettingsCard({ campaign, editable, expanded, onExpand, onCollaps
                             {s.mirrorLink} : {onOff(campaign.mirror_link_enabled)} · {s.smtpStrategy} :{' '}
                             {t.campaignSetup.smtpStrategies[campaign.smtp_strategy]}
                         </Text>
-                        {campaign.attachment && (
+                        {(campaign.attachments?.length ? campaign.attachments : campaign.attachment ? [campaign.attachment] : []).length > 0 && (
                             <Text size={200}>
-                                {s.attachment} : {campaign.attachment.filename}
+                                {s.attachment} :{' '}
+                                {(campaign.attachments?.length ? campaign.attachments : campaign.attachment ? [campaign.attachment] : [])
+                                    .map((a) => a.filename)
+                                    .join(', ')}
                             </Text>
                         )}
                         {campaign.requires_approval && (

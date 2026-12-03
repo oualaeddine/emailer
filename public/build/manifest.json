@@ -129,7 +129,7 @@
     "name": "vendor"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BqokyhPk.css",
+    "file": "assets/app-BNG0Ft8n.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -702,7 +702,7 @@
     "isDynamicEntry": true
   },
   "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx": {
-    "file": "assets/EmailBuilder-DgFWFQOx.js",
+    "file": "assets/EmailBuilder-C359Rjn4.js",
     "name": "EmailBuilder",
     "src": "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx",
     "isDynamicEntry": true,
@@ -714,11 +714,11 @@
     ],
     "css": [
       "assets/EmailBuilder-C31-JfDj.css",
-      "assets/app-BqokyhPk.css"
+      "assets/app-BNG0Ft8n.css"
     ]
   },
   "resources/js/Components/Help/HelpCenter.tsx": {
-    "file": "assets/HelpCenter-CgimWPy8.js",
+    "file": "assets/HelpCenter-CzfoVOn9.js",
     "name": "HelpCenter",
     "src": "resources/js/Components/Help/HelpCenter.tsx",
     "isDynamicEntry": true,
@@ -729,11 +729,11 @@
       "_fluentui-xLrkM-_D.js"
     ],
     "css": [
-      "assets/app-BqokyhPk.css"
+      "assets/app-BNG0Ft8n.css"
     ]
   },
   "resources/js/Components/Help/HelpDialogBody.tsx": {
-    "file": "assets/HelpDialogBody-DpdQaBRP.js",
+    "file": "assets/HelpDialogBody-B3KHmvbq.js",
     "name": "HelpDialogBody",
     "src": "resources/js/Components/Help/HelpDialogBody.tsx",
     "isDynamicEntry": true,
@@ -744,11 +744,11 @@
       "_fluentui-xLrkM-_D.js"
     ],
     "css": [
-      "assets/app-BqokyhPk.css"
+      "assets/app-BNG0Ft8n.css"
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-Dmbo8YFi.js",
+    "file": "assets/app-CRtpqcdX.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -762,7 +762,7 @@
       "resources/js/Components/Help/HelpCenter.tsx"
     ],
     "css": [
-      "assets/app-BqokyhPk.css"
+      "assets/app-BNG0Ft8n.css"
     ]
   }
 }

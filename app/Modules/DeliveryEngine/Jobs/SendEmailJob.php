@@ -266,6 +266,17 @@ class SendEmailJob implements ShouldQueue
         $this->applySender($email, $sender, $account);
         $this->applyReplyTo($email, (string) ($campaign->reply_to ?: $sender?->reply_to));
 
+        foreach ($campaign->allAttachments() as $attachment) {
+            $disk = Storage::disk($attachment->disk);
+            if ($attachment->path !== '' && $disk->exists($attachment->path)) {
+                $email->attach(
+                    (string) $disk->get($attachment->path),
+                    $attachment->original_filename,
+                    $attachment->mime_type,
+                );
+            }
+        }
+
         if (! $message->is_test) {
             $url = app(\App\Modules\Suppression\Support\UnsubscribeUrlGenerator::class)->signedUrlFor($recipientEmail);
             $email->getHeaders()->addTextHeader('List-Unsubscribe', '<'.$url.'>');

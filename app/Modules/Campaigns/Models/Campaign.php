@@ -5,6 +5,7 @@ namespace App\Modules\Campaigns\Models;
 use App\Modules\Campaigns\Enums\CampaignSendMode;
 use App\Modules\Campaigns\Enums\CampaignSmtpStrategy;
 use App\Modules\Campaigns\Enums\CampaignStatus;
+use App\Modules\Composer\Models\Attachment;
 use App\Modules\DeliveryEngine\Models\SmtpAccount;
 use App\Modules\Identity\Models\User;
 use App\Modules\Recipients\Models\RecipientList;
@@ -13,10 +14,12 @@ use App\Modules\Templates\Models\Template;
 use App\Modules\Tracking\Models\Message;
 use App\Support\Concerns\HasUuid;
 use Database\Factories\CampaignFactory;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -310,6 +313,41 @@ class Campaign extends Model
     public function parentCampaign(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_campaign_id');
+    }
+
+    /**
+     * @return BelongsTo<Attachment, $this>
+     */
+    public function attachment(): BelongsTo
+    {
+        return $this->belongsTo(Attachment::class, 'attachment_id');
+    }
+
+    /**
+     * @return MorphMany<Attachment, $this>
+     */
+    public function attachments(): MorphMany
+    {
+        return $this->morphMany(Attachment::class, 'attachable')->orderBy('id');
+    }
+
+    /**
+     * All attachments associated with this campaign (polymorphic attachments plus legacy `attachment_id`).
+     *
+     * @return EloquentCollection<int, Attachment>
+     */
+    public function allAttachments(): EloquentCollection
+    {
+        $items = $this->attachments()->get();
+
+        if ($this->attachment_id !== null && ! $items->contains('id', $this->attachment_id)) {
+            $primary = $this->attachment()->first();
+            if ($primary !== null) {
+                $items->prepend($primary);
+            }
+        }
+
+        return $items;
     }
 
     /**
