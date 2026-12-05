@@ -319,33 +319,36 @@ return [
     ],
 
     'environments' => [
+        // Production worker counts can be lowered from .env without a code
+        // change (the server is shared with other sites: 2 cores). Defaults
+        // are the original values.
         'production' => [
             'supervisor-transactional' => [
-                'minProcesses' => 2,
-                'maxProcesses' => 20,
+                'minProcesses' => (int) env('HORIZON_TRANSACTIONAL_MIN', 2),
+                'maxProcesses' => (int) env('HORIZON_TRANSACTIONAL_MAX', 20),
                 'balanceMaxShift' => 4,
                 'balanceCooldown' => 3,
             ],
             'supervisor-campaigns' => [
-                'minProcesses' => 1,
-                'maxProcesses' => 10,
+                'minProcesses' => (int) env('HORIZON_CAMPAIGNS_MIN', 1),
+                'maxProcesses' => (int) env('HORIZON_CAMPAIGNS_MAX', 10),
                 'balanceMaxShift' => 2,
                 'balanceCooldown' => 3,
             ],
             'supervisor-tracking-webhooks' => [
-                'maxProcesses' => 6,
+                'maxProcesses' => (int) env('HORIZON_TRACKING_WEBHOOKS_MAX', 6),
             ],
             'supervisor-imports' => [
-                'maxProcesses' => 4,
+                'maxProcesses' => (int) env('HORIZON_IMPORTS_MAX', 4),
             ],
             'supervisor-notifications' => [
-                'maxProcesses' => 2,
+                'maxProcesses' => (int) env('HORIZON_NOTIFICATIONS_MAX', 2),
             ],
             'supervisor-reporting' => [
-                'maxProcesses' => 2,
+                'maxProcesses' => (int) env('HORIZON_REPORTING_MAX', 2),
             ],
             'supervisor-maintenance' => [
-                'maxProcesses' => 2,
+                'maxProcesses' => (int) env('HORIZON_MAINTENANCE_MAX', 2),
             ],
         ],
 
