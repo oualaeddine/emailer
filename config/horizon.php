@@ -319,36 +319,43 @@ return [
     ],
 
     'environments' => [
-        // Production worker counts can be lowered from .env without a code
-        // change (the server is shared with other sites: 2 cores). Defaults
-        // are the original values.
+        // Production runs on a 2-core server shared with other sites
+        // (pagesjaunes-dz.com, mail filtering). A campaign must not starve
+        // them: at most 11 workers in all, rebalanced slowly (one process
+        // every 30 s, not four every 3 s, which kept booting and killing
+        // workers), and the send workers run at a lower CPU priority
+        // (nice 10) so web requests win when the CPU is busy. Each cap can
+        // still be changed from .env.
         'production' => [
             'supervisor-transactional' => [
-                'minProcesses' => (int) env('HORIZON_TRANSACTIONAL_MIN', 2),
-                'maxProcesses' => (int) env('HORIZON_TRANSACTIONAL_MAX', 20),
-                'balanceMaxShift' => 4,
-                'balanceCooldown' => 3,
+                'minProcesses' => (int) env('HORIZON_TRANSACTIONAL_MIN', 1),
+                'maxProcesses' => (int) env('HORIZON_TRANSACTIONAL_MAX', 3),
+                'balanceMaxShift' => 1,
+                'balanceCooldown' => 30,
+                'nice' => 10,
             ],
             'supervisor-campaigns' => [
                 'minProcesses' => (int) env('HORIZON_CAMPAIGNS_MIN', 1),
-                'maxProcesses' => (int) env('HORIZON_CAMPAIGNS_MAX', 10),
-                'balanceMaxShift' => 2,
-                'balanceCooldown' => 3,
+                'maxProcesses' => (int) env('HORIZON_CAMPAIGNS_MAX', 2),
+                'balanceMaxShift' => 1,
+                'balanceCooldown' => 30,
+                'nice' => 10,
             ],
             'supervisor-tracking-webhooks' => [
-                'maxProcesses' => (int) env('HORIZON_TRACKING_WEBHOOKS_MAX', 6),
+                'maxProcesses' => (int) env('HORIZON_TRACKING_WEBHOOKS_MAX', 2),
             ],
             'supervisor-imports' => [
-                'maxProcesses' => (int) env('HORIZON_IMPORTS_MAX', 4),
+                'maxProcesses' => (int) env('HORIZON_IMPORTS_MAX', 1),
+                'nice' => 10,
             ],
             'supervisor-notifications' => [
-                'maxProcesses' => (int) env('HORIZON_NOTIFICATIONS_MAX', 2),
+                'maxProcesses' => (int) env('HORIZON_NOTIFICATIONS_MAX', 1),
             ],
             'supervisor-reporting' => [
-                'maxProcesses' => (int) env('HORIZON_REPORTING_MAX', 2),
+                'maxProcesses' => (int) env('HORIZON_REPORTING_MAX', 1),
             ],
             'supervisor-maintenance' => [
-                'maxProcesses' => (int) env('HORIZON_MAINTENANCE_MAX', 2),
+                'maxProcesses' => (int) env('HORIZON_MAINTENANCE_MAX', 1),
             ],
         ],
 
