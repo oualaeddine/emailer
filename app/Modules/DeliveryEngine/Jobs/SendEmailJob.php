@@ -90,7 +90,9 @@ class SendEmailJob implements ShouldQueue
         $account = $rotation->selectAccount($this->pinnedAccount($message), $this->excludedAccountIds);
 
         if ($account === null) {
-            static::dispatch($this->messageId, $this->excludedAccountIds)->delay(now()->addMinutes(5));
+            // No usable account: wait 5 to 10 minutes, spread at random, so
+            // thousands of waiting messages do not all wake up together.
+            static::dispatch($this->messageId, $this->excludedAccountIds)->delay(now()->addSeconds(300 + random_int(0, 300)));
 
             return;
         }
