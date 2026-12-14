@@ -6,6 +6,7 @@ use App\Domain\Enums\PermissionName;
 use App\Http\Controllers\Controller;
 use App\Modules\PageJaunesIntegration\Http\Resources\PageJaunesCompanyResource;
 use App\Modules\PageJaunesIntegration\Repositories\PageJaunesCompanyRepository;
+use App\Modules\PageJaunesIntegration\Support\PageJaunesFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
@@ -25,60 +26,19 @@ class PageJaunesSearchController extends Controller
     {
         Gate::authorize(PermissionName::RecipientsImport->value);
 
-        $rawSectorIds = $request->query('sector_ids', []);
-        if (is_string($rawSectorIds)) {
-            $rawSectorIds = $rawSectorIds === '' ? [] : explode(',', $rawSectorIds);
-        }
-        $sectorIds = array_values(array_unique(array_filter(array_map('intval', (array) $rawSectorIds))));
-
-        $filters = [
-            'q' => trim((string) $request->query('q', '')),
-            'sector' => trim((string) $request->query('sector', '')),
-            'sector_ids' => $sectorIds,
-            'wilaya' => trim((string) $request->query('wilaya', '')),
-            'locality' => trim((string) $request->query('locality', '')),
-            'legal_form' => trim((string) $request->query('legal_form', '')),
-            'is_distributor' => $request->boolean('is_distributor'),
-            'is_exporter' => $request->boolean('is_exporter'),
-            'is_importer' => $request->boolean('is_importer'),
-            'is_producer' => $request->boolean('is_producer'),
-            'has_email' => $request->boolean('has_email'),
-        ];
+        $filters = PageJaunesFilters::fromRequest($request);
 
         $page = max(1, (int) $request->query('page', 1));
         $perPage = min(100, max(1, (int) $request->query('per_page', 25)));
 
-        $hasAnyFilter = $filters['q'] !== ''
-            || $filters['sector'] !== ''
-            || $filters['sector_ids'] !== []
-            || $filters['wilaya'] !== ''
-            || $filters['locality'] !== ''
-            || $filters['legal_form'] !== ''
-            || $filters['is_distributor']
-            || $filters['is_exporter']
-            || $filters['is_importer']
-            || $filters['is_producer']
-            || $filters['has_email'];
-
-        if (! $hasAnyFilter) {
+        if (! PageJaunesFilters::hasAny($filters)) {
             return [
                 'data' => [],
                 'meta' => ['current_page' => $page, 'per_page' => $perPage, 'total' => 0, 'last_page' => 1],
             ];
         }
 
-        $onlyQ = $filters['q'] !== ''
-            && $filters['sector'] === ''
-            && $filters['sector_ids'] === []
-            && $filters['wilaya'] === ''
-            && $filters['locality'] === ''
-            && $filters['legal_form'] === ''
-            && ! $filters['is_distributor']
-            && ! $filters['is_exporter']
-            && ! $filters['is_importer']
-            && ! $filters['is_producer']
-            && ! $filters['has_email']
-            && $perPage === 25;
+        $onlyQ = PageJaunesFilters::onlyQuery($filters) && $perPage === 25;
 
         $cacheKey = $onlyQ
             ? 'pagejaunes.search.'.md5($filters['q']).'.'.$page

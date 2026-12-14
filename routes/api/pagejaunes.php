@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\PageJaunesIntegration\Http\Controllers\PageJaunesFilterOptionsController;
+use App\Modules\PageJaunesIntegration\Http\Controllers\PageJaunesImportAllController;
 use App\Modules\PageJaunesIntegration\Http\Controllers\PageJaunesImportController;
 use App\Modules\PageJaunesIntegration\Http\Controllers\PageJaunesSearchController;
 use Illuminate\Support\Facades\Route;
@@ -16,3 +17,4 @@ use Illuminate\Support\Facades\Route;
 Route::get('pagejaunes/search', PageJaunesSearchController::class);
 Route::get('pagejaunes/filters', PageJaunesFilterOptionsController::class);
 Route::post('pagejaunes/import', PageJaunesImportController::class);
+Route::post('pagejaunes/import-all', PageJaunesImportAllController::class);

@@ -63,6 +63,40 @@ class PageJaunesCompanyRepository
     }
 
     /**
+     * Number of companies matching the same filters as {@see searchFiltered()}.
+     */
+    public function countFiltered(array $filters): int
+    {
+        return (int) $this->applyFilters($this->baseQuery(), $filters)->count('companies.id');
+    }
+
+    /**
+     * Walks every company matching the filters, `$chunkSize` at a time, by keyset on
+     * `companies.id` (no OFFSET, no per-page COUNT), so a large result stays cheap.
+     *
+     * @param  callable(Collection<int, PageJaunesCompanyDto>): void  $callback
+     */
+    public function eachFilteredChunk(array $filters, int $chunkSize, callable $callback): void
+    {
+        $lastId = 0;
+
+        do {
+            $rows = $this->applyFilters($this->baseQuery(), $filters)
+                ->where('companies.id', '>', $lastId)
+                ->orderBy('companies.id')
+                ->limit($chunkSize)
+                ->get();
+
+            if ($rows->isEmpty()) {
+                return;
+            }
+
+            $lastId = (int) $rows->last()->id;
+            $callback($this->hydrateMany($rows));
+        } while ($rows->count() === $chunkSize);
+    }
+
+    /**
      * Distinct lookup labels for filter dropdowns (wilayas, legal forms) and sector tree.
      *
      * @return array{

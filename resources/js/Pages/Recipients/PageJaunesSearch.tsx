@@ -21,7 +21,7 @@ import {
     makeStyles,
     tokens,
 } from '@fluentui/react-components';
-import { ChevronLeftRegular, ChevronRightRegular, PeopleListRegular } from '@fluentui/react-icons';
+import { ChevronLeftRegular, ChevronRightRegular, PeopleAddRegular, PeopleListRegular } from '@fluentui/react-icons';
 import { AppShell } from '@/Components/Shell/AppShell';
 import { PageHelp } from '@/Components/Help/PageHelp';
 import {
@@ -32,7 +32,13 @@ import {
 import { PageJaunesSectorTree } from '@/Components/PageJaunes/PageJaunesSectorTree';
 import { useText } from '@/Hooks/useText';
 import { fetchRecipientLists, importErrorMessage } from '@/Lib/api/imports';
-import { fetchPageJaunesFilterOptions, importPageJaunesToLists, searchPageJaunes } from '@/Lib/api/pagejaunes';
+import {
+    fetchPageJaunesFilterOptions,
+    importAllPageJaunesToLists,
+    importPageJaunesToLists,
+    searchPageJaunes,
+} from '@/Lib/api/pagejaunes';
+import type { ImportJobV2 } from '@/Lib/types/imports';
 import type { ContactList } from '@/Lib/types/lists';
 import type {
     PageJaunesCompany,
@@ -153,6 +159,9 @@ export default function PageJaunesSearch() {
 
     const [selected, setSelected] = useState<Record<number, PageJaunesCompany>>({});
     const [assignOpen, setAssignOpen] = useState(false);
+    // 'selected': the ticked companies; 'all': every result of the active filters (background import).
+    const [assignMode, setAssignMode] = useState<'selected' | 'all'>('selected');
+    const [allStarted, setAllStarted] = useState<ImportJobV2 | null>(null);
     const [lists, setLists] = useState<ContactList[] | null>(null);
     const [listQuery, setListQuery] = useState('');
     const [selectedListIds, setSelectedListIds] = useState<string[]>([]);
@@ -258,7 +267,39 @@ export default function PageJaunesSearch() {
         });
     }
 
+    function openAssign(mode: 'selected' | 'all') {
+        setAssignMode(mode);
+        setAssignError(null);
+        setAssignOpen(true);
+    }
+
+    async function handleAssignAll() {
+        if (!activeFilters) return;
+        setAssigning(true);
+        setAssignError(null);
+        try {
+            const job = await importAllPageJaunesToLists(
+                activeFilters,
+                selectedListIds,
+                newListName.trim() === '' ? null : { name: newListName.trim() },
+            );
+            setAllStarted(job);
+            setAssignSuccess(null);
+            setAssignOpen(false);
+            setSelectedListIds([]);
+            setNewListName('');
+        } catch (e) {
+            setAssignError(importErrorMessage(e, t.common.genericError));
+        } finally {
+            setAssigning(false);
+        }
+    }
+
     async function handleAssign() {
+        if (assignMode === 'all') {
+            await handleAssignAll();
+            return;
+        }
         if (selectedContacts.length === 0) return;
         setAssigning(true);
         setAssignError(null);
@@ -270,6 +311,7 @@ export default function PageJaunesSearch() {
                 new_list: newListName.trim() === '' ? null : { name: newListName.trim() },
             });
             setAssignSuccess(result);
+            setAllStarted(null);
             setAssignOpen(false);
             setSelected({});
             setSelectedListIds([]);
@@ -281,8 +323,10 @@ export default function PageJaunesSearch() {
         }
     }
 
+    const hasTargetList = selectedListIds.length > 0 || newListName.trim() !== '';
     const canSubmitAssign =
-        !assigning && selectedContacts.length > 0 && (selectedListIds.length > 0 || newListName.trim() !== '');
+        !assigning && hasTargetList && (assignMode === 'all' ? activeFilters !== null : selectedContacts.length > 0);
+    const totalLabel = meta.total.toLocaleString('fr-FR');
 
     function handleSectorTreeChange(nextIds: number[]) {
         const nextFilters: PageJaunesSearchParams = { ...filters, sector_ids: nextIds };
@@ -342,6 +386,17 @@ export default function PageJaunesSearch() {
                 </MessageBar>
             )}
 
+            {allStarted && (
+                <MessageBar intent="success" className={styles.banner}>
+                    <MessageBarBody>
+                        {t.pagejaunes.addAllStarted.replace('{name}', allStarted.original_filename ?? '')}
+                        <span className={styles.listLinks}>
+                            <Link href="/contacts/imports">{t.pagejaunes.viewImports}</Link>
+                        </span>
+                    </MessageBarBody>
+                </MessageBar>
+            )}
+
             {(searched || selectedCompanies.length > 0) && !loading && (
                 <div className={styles.toolbar}>
                     <div className={styles.toolbarLeft}>
@@ -369,14 +424,16 @@ export default function PageJaunesSearch() {
                         )}
                     </div>
                     <div className={styles.toolbarRight}>
+                        {searched && activeFilters && meta.total > 0 && (
+                            <Button icon={<PeopleAddRegular />} onClick={() => openAssign('all')}>
+                                {t.pagejaunes.addAllResults.replace('{count}', totalLabel)}
+                            </Button>
+                        )}
                         <Button
                             appearance="primary"
                             icon={<PeopleListRegular />}
                             disabled={selectedContacts.length === 0}
-                            onClick={() => {
-                                setAssignError(null);
-                                setAssignOpen(true);
-                            }}
+                            onClick={() => openAssign('selected')}
                         >
                             {t.pagejaunes.assignToList} ({selectedContacts.length})
                         </Button>
@@ -468,10 +525,14 @@ export default function PageJaunesSearch() {
             <Dialog open={assignOpen} onOpenChange={(_, d) => !assigning && setAssignOpen(d.open)}>
                 <DialogSurface>
                     <DialogBody>
-                        <DialogTitle>{t.pagejaunes.assignDialogTitle}</DialogTitle>
+                        <DialogTitle>
+                            {assignMode === 'all' ? t.pagejaunes.addAllDialogTitle : t.pagejaunes.assignDialogTitle}
+                        </DialogTitle>
                         <DialogContent>
                             <Text block style={{ marginBottom: tokens.spacingVerticalS }}>
-                                {t.pagejaunes.assignDialogBody.replace('{emails}', String(selectedContacts.length))}
+                                {assignMode === 'all'
+                                    ? t.pagejaunes.addAllDialogBody.replace('{count}', totalLabel)
+                                    : t.pagejaunes.assignDialogBody.replace('{emails}', String(selectedContacts.length))}
                             </Text>
                             {assignError && (
                                 <MessageBar intent="error" style={{ marginBottom: tokens.spacingVerticalS }}>
@@ -513,7 +574,11 @@ export default function PageJaunesSearch() {
                                 {t.common.cancel}
                             </Button>
                             <Button appearance="primary" disabled={!canSubmitAssign} onClick={() => void handleAssign()}>
-                                {assigning ? t.common.loading : t.pagejaunes.assignSubmit}
+                                {assigning
+                                    ? t.common.loading
+                                    : assignMode === 'all'
+                                      ? t.pagejaunes.addAllSubmit
+                                      : t.pagejaunes.assignSubmit}
                             </Button>
                         </DialogActions>
                     </DialogBody>

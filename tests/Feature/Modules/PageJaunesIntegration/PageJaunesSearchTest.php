@@ -4,6 +4,7 @@ namespace Tests\Feature\Modules\PageJaunesIntegration;
 
 use App\Domain\Enums\RoleName;
 use App\Modules\Identity\Models\User;
+use App\Modules\PageJaunesIntegration\Repositories\PageJaunesCompanyRepository;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -123,5 +124,23 @@ class PageJaunesSearchTest extends TestCase
 
         $cacheKey = 'pagejaunes.search.'.md5('Cache Test Company').'.1';
         $this->assertTrue(Cache::has($cacheKey));
+    }
+
+    public function test_each_filtered_chunk_walks_every_match_across_chunks(): void
+    {
+        $this->insertFixtureCompany(900000011, 'TEST011', 'Keysetwalk Alpha', ['a@keysetwalk.dz']);
+        $this->insertFixtureCompany(900000012, 'TEST012', 'Keysetwalk Beta');
+        $this->insertFixtureCompany(900000013, 'TEST013', 'Keysetwalk Gamma', ['g@keysetwalk.dz']);
+
+        $repository = app(PageJaunesCompanyRepository::class);
+        $filters = ['q' => 'Keysetwalk'];
+
+        $chunks = [];
+        $repository->eachFilteredChunk($filters, 2, function ($companies) use (&$chunks): void {
+            $chunks[] = $companies->map(fn ($c) => $c->externalId)->all();
+        });
+
+        $this->assertSame([[900000011, 900000012], [900000013]], $chunks);
+        $this->assertSame(3, $repository->countFiltered($filters));
     }
 }

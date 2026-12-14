@@ -6,17 +6,16 @@ La page **Annuaire PageJaunes** interroge l'annuaire professionnel algérien dep
 
 ## Lancer une recherche
 
-Saisissez un terme dans le champ « Rechercher une entreprise par nom ou code… » puis cliquez sur **Rechercher** (ou appuyez sur Entrée). Tant qu'aucune recherche n'a été lancée, la page affiche simplement « Saisissez un terme de recherche pour commencer. »
+Combinez les filtres puis cliquez sur **Rechercher** (ou appuyez sur Entrée) :
 
-Exemples de recherches utiles :
-
-| Vous cherchez | Saisissez |
+| Filtre | Usage |
 | --- | --- |
-| Un secteur d'activité | `menuiserie`, `transport`, `agroalimentaire` |
-| Une entreprise précise | `Menuiserie Bejaia` |
-| Un code d'activité | le code tel qu'il figure dans l'annuaire |
+| Recherche | Nom, abréviation ou code de l'entreprise, par exemple `Menuiserie Bejaia`. |
+| Secteur | Liste déroulante des secteurs d'activité, regroupés par famille. Tapez quelques lettres pour filtrer la liste ; vous pouvez en cocher plusieurs. L'arbre des secteurs à gauche fait la même chose. |
+| Wilaya, localité, forme juridique | Pour cibler une zone ou un type d'entreprise. |
+| Distributeur, Exportateur, Importateur, Producteur | Pour ne garder que les entreprises qui ont ce profil. |
 
-La recherche porte sur le nom et le code, pas sur la ville : pour cibler une wilaya, lisez la localisation affichée sur chaque fiche et écartez celles qui ne conviennent pas.
+Seules les entreprises qui publient au moins une adresse e-mail sont affichées : les autres ne pourraient pas recevoir de campagne.
 
 ## Lire une fiche entreprise
 
@@ -30,15 +29,18 @@ Chaque résultat est présenté sous forme de carte contenant :
 | Étiquettes d'activité | Distributeur, Exportateur, Importateur, Producteur — une ou plusieurs, selon l'entreprise. |
 | E-mails | Les adresses publiées, une par ligne. |
 
-Si aucune adresse n'est publiée, la carte affiche une étiquette rouge **Pas d'email disponible**. Ces entreprises ne sont pas exploitables pour un envoi ; notez-les pour une prise de contact par téléphone.
-
 ## Utiliser les étiquettes d'activité
 
 Les étiquettes affinent le ciblage sans requête supplémentaire. Si vous vendez des machines-outils, une entreprise marquée **Producteur** est un prospect plus pertinent qu'une entreprise marquée **Distributeur** seulement. Pour une offre de logistique, ce sont les **Importateur** et **Exportateur** qui comptent.
 
 ## Des résultats à la base de destinataires
 
-Cette page est une page de consultation : elle affiche les entreprises et leurs adresses, sans les enregistrer. Pour constituer réellement votre base, relevez les adresses utiles, préparez un fichier et importez-le par [Importer (CSV/Excel)](help:recipients-import). Le pas-à-pas complet est décrit dans [Constituer une base depuis PageJaunes](help:flow-source-pagejaunes).
+Deux façons d'ajouter les entreprises trouvées à une liste :
+
+- **Quelques entreprises** : cochez-les (ou **Tout sélectionner sur cette page**), puis cliquez sur **Assigner à une liste**. Les contacts sont ajoutés immédiatement.
+- **Tous les résultats** : cliquez sur **Ajouter les N résultats à une liste**. Toutes les entreprises qui correspondent aux filtres, sur toutes les pages, sont importées en arrière-plan. Suivez la progression dans [Imports](help:recipients-import) ; l'import y apparaît avec le statut « Collecte Pages Jaunes », puis « Import en cours ». La limite est de 50 000 entreprises par import : au-delà, affinez les filtres.
+
+Dans les deux cas, choisissez une ou plusieurs listes existantes ou créez-en une nouvelle. Les contacts déjà présents dans votre base gardent leurs informations ; ils sont simplement ajoutés aux listes choisies.
 
 ## Bonnes pratiques
 
@@ -48,7 +50,8 @@ Cette page est une page de consultation : elle affiche les entreprises et leurs 
 
 ## En cas de problème
 
-- **« Aucun résultat. »** : le terme est trop précis ou mal orthographié. Essayez un mot-clé plus court, `menuis` plutôt que `menuiserie industrielle`.
-- **Le bouton Rechercher ne réagit pas** : le champ est vide, ou une recherche est déjà en cours (le bouton reste inactif pendant le chargement).
-- **Beaucoup de fiches sans e-mail** : c'est fréquent dans certains secteurs. Élargissez la recherche pour obtenir un volume exploitable.
+- **« Aucun résultat. »** : les filtres sont trop restrictifs, ou aucune entreprise correspondante ne publie d'e-mail. Retirez un filtre ou essayez un mot-clé plus court, `menuis` plutôt que `menuiserie industrielle`.
+- **Le bouton Rechercher ne réagit pas** : aucun filtre n'est choisi, ou une recherche est déjà en cours.
+- **« La limite est de 50 000 » en ajoutant tous les résultats** : ajoutez un filtre (wilaya, secteur…) pour réduire le nombre d'entreprises.
+- **L'import est en « Échec » dans Imports** : la base Pages Jaunes était injoignable pendant la collecte. Relancez l'ajout un peu plus tard.
 - **Une même entreprise apparaît plusieurs fois** : l'annuaire peut contenir plusieurs établissements. Choisissez celui dont la localisation correspond à votre cible.

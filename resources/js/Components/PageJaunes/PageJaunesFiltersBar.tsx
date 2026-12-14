@@ -6,6 +6,7 @@ import {
     Field,
     Input,
     Option,
+    OptionGroup,
     makeStyles,
     tokens,
 } from '@fluentui/react-components';
@@ -125,6 +126,31 @@ export function PageJaunesFiltersBar({
         return options.wilayas.filter((w) => w.toLowerCase().includes(needle)).slice(0, 60);
     }, [options.wilayas, value.wilaya]);
 
+    const [sectorQuery, setSectorQuery] = useState('');
+    const selectedSectorIds = value.sector_ids ?? [];
+
+    const sectorLabels = useMemo(() => {
+        const labels = new Map<number, string>();
+        for (const group of options.sector_tree) {
+            for (const child of group.children) labels.set(child.id, child.label);
+        }
+        return labels;
+    }, [options.sector_tree]);
+
+    const filteredSectorGroups = useMemo(() => {
+        const needle = sectorQuery.trim().toLowerCase();
+        if (!needle) return options.sector_tree;
+        return options.sector_tree
+            .map((group) =>
+                group.label.toLowerCase().includes(needle)
+                    ? group
+                    : { ...group, children: group.children.filter((c) => c.label.toLowerCase().includes(needle)) },
+            )
+            .filter((group) => group.children.length > 0);
+    }, [options.sector_tree, sectorQuery]);
+
+    const sectorSummary = selectedSectorIds.map((id) => sectorLabels.get(id) ?? `#${id}`).join(', ');
+
     const filteredLegalForms = useMemo(() => {
         const needle = (value.legal_form ?? '').trim().toLowerCase();
         if (!needle) return options.legal_forms.slice(0, 40);
@@ -169,11 +195,30 @@ export function PageJaunesFiltersBar({
 
             <div className={styles.filterGrid}>
                 <Field label={t.pagejaunes.sector}>
-                    <Input
-                        placeholder={t.pagejaunes.sectorPlaceholder}
-                        value={value.sector ?? ''}
-                        onChange={(_, data) => onChange({ ...value, sector: data.value })}
-                    />
+                    <Combobox
+                        multiselect
+                        placeholder={sectorSummary || t.pagejaunes.sectorPlaceholder}
+                        title={sectorSummary || undefined}
+                        value={sectorQuery}
+                        selectedOptions={selectedSectorIds.map(String)}
+                        onInput={(e) => setSectorQuery((e.target as HTMLInputElement).value)}
+                        onOpenChange={(_, data) => {
+                            if (!data.open) setSectorQuery('');
+                        }}
+                        onOptionSelect={(_, data) =>
+                            onChange({ ...value, sector: '', sector_ids: data.selectedOptions.map(Number) })
+                        }
+                    >
+                        {filteredSectorGroups.map((group) => (
+                            <OptionGroup key={group.label} label={group.label}>
+                                {group.children.map((child) => (
+                                    <Option key={child.id} value={String(child.id)} text={child.label}>
+                                        {child.label}
+                                    </Option>
+                                ))}
+                            </OptionGroup>
+                        ))}
+                    </Combobox>
                 </Field>
 
                 <Field label={t.pagejaunes.wilaya}>
@@ -243,11 +288,6 @@ export function PageJaunesFiltersBar({
                     label={t.pagejaunes.producer}
                     checked={Boolean(value.is_producer)}
                     onChange={(_, d) => onChange({ ...value, is_producer: Boolean(d.checked) })}
-                />
-                <Checkbox
-                    label={t.pagejaunes.hasEmailOnly}
-                    checked={Boolean(value.has_email)}
-                    onChange={(_, d) => onChange({ ...value, has_email: Boolean(d.checked) })}
                 />
             </div>
         </form>

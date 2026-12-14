@@ -7,6 +7,7 @@ import type {
     PageJaunesSearchParams,
     PageJaunesSearchResponse,
 } from '@/Lib/types/pagejaunes';
+import type { ImportJobV2 } from '@/Lib/types/imports';
 
 function cleanParams(params: PageJaunesSearchParams): Record<string, string | number | boolean> {
     const out: Record<string, string | number | boolean> = {};
@@ -20,7 +21,8 @@ function cleanParams(params: PageJaunesSearchParams): Record<string, string | nu
     if (params.is_exporter) out.is_exporter = 1;
     if (params.is_importer) out.is_importer = 1;
     if (params.is_producer) out.is_producer = 1;
-    if (params.has_email) out.has_email = 1;
+    // Only companies with at least one e-mail are ever shown or imported.
+    out.has_email = 1;
     if (params.page && params.page > 1) out.page = params.page;
     if (params.per_page) out.per_page = params.per_page;
     return out;
@@ -44,6 +46,24 @@ export async function searchPageJaunesCompanies(query: string, page = 1): Promis
 
 export async function fetchPageJaunesFilterOptions(): Promise<PageJaunesFilterOptions> {
     const response = await axios.get<{ data: PageJaunesFilterOptions }>('/api/v1/pagejaunes/filters');
+    return response.data.data;
+}
+
+/**
+ * Adds every company matching the filters (all pages) to the lists, as a
+ * background Pages Jaunes import. Returns the import job (status `collecting`).
+ */
+export async function importAllPageJaunesToLists(
+    filters: PageJaunesSearchParams,
+    listIds: string[],
+    newList: { name: string } | null,
+): Promise<ImportJobV2> {
+    const { page: _page, per_page: _perPage, ...rest } = filters;
+    const response = await axios.post<{ data: ImportJobV2 }>('/api/v1/pagejaunes/import-all', {
+        ...cleanParams(rest),
+        list_ids: listIds,
+        new_list: newList,
+    });
     return response.data.data;
 }
 

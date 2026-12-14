@@ -1,6 +1,6 @@
 {
-  "_DocContent-CUEDW3dX.js": {
-    "file": "assets/DocContent-CUEDW3dX.js",
+  "_DocContent-CcdGT33z.js": {
+    "file": "assets/DocContent-CcdGT33z.js",
     "name": "DocContent",
     "imports": [
       "_vendor-nfStYNJH.js",
@@ -129,7 +129,7 @@
     "name": "vendor"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BNG0Ft8n.css",
+    "file": "assets/app-BqlHH_nn.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -600,7 +600,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/fr/pages/pagejaunes-search.md?raw": {
-    "file": "assets/pagejaunes-search-8eDZsx8W.js",
+    "file": "assets/pagejaunes-search-CgCwp4Bt.js",
     "name": "pagejaunes-search",
     "src": "resources/docs/fr/pages/pagejaunes-search.md?raw",
     "isDynamicEntry": true
@@ -702,7 +702,7 @@
     "isDynamicEntry": true
   },
   "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx": {
-    "file": "assets/EmailBuilder-D6sXv1ON.js",
+    "file": "assets/EmailBuilder-CoTcHlXU.js",
     "name": "EmailBuilder",
     "src": "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx",
     "isDynamicEntry": true,
@@ -714,41 +714,41 @@
     ],
     "css": [
       "assets/EmailBuilder-C31-JfDj.css",
-      "assets/app-BNG0Ft8n.css"
+      "assets/app-BqlHH_nn.css"
     ]
   },
   "resources/js/Components/Help/HelpCenter.tsx": {
-    "file": "assets/HelpCenter-c9J7mwcA.js",
+    "file": "assets/HelpCenter-bhu160iB.js",
     "name": "HelpCenter",
     "src": "resources/js/Components/Help/HelpCenter.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_DocContent-CUEDW3dX.js",
+      "_DocContent-CcdGT33z.js",
       "resources/js/app.tsx",
       "_fluentui-Ba5Iidyb.js"
     ],
     "css": [
-      "assets/app-BNG0Ft8n.css"
+      "assets/app-BqlHH_nn.css"
     ]
   },
   "resources/js/Components/Help/HelpDialogBody.tsx": {
-    "file": "assets/HelpDialogBody-DG3_jXbT.js",
+    "file": "assets/HelpDialogBody-CeZCUA_I.js",
     "name": "HelpDialogBody",
     "src": "resources/js/Components/Help/HelpDialogBody.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
       "resources/js/app.tsx",
-      "_DocContent-CUEDW3dX.js",
+      "_DocContent-CcdGT33z.js",
       "_fluentui-Ba5Iidyb.js"
     ],
     "css": [
-      "assets/app-BNG0Ft8n.css"
+      "assets/app-BqlHH_nn.css"
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-CVlT2akp.js",
+    "file": "assets/app-DomXaIcx.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -762,7 +762,7 @@
       "resources/js/Components/Help/HelpCenter.tsx"
     ],
     "css": [
-      "assets/app-BNG0Ft8n.css"
+      "assets/app-BqlHH_nn.css"
     ]
   }
 }
