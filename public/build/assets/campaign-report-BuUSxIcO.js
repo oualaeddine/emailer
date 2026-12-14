@@ -25,6 +25,21 @@ Le **rapport** détaille les résultats d'une campagne envoyée, avec une compar
 4. Cliquez sur **Voir les contacts** pour créer un [segment](help:segments) (par exemple « a ouvert la campagne X ») à recibler.
 5. **Exporter** télécharge l'onglet en CSV ; **Comparer** met plusieurs campagnes côte à côte.
 
+## Rapport PDF
+
+Le bouton **Rapport PDF** ouvre un menu :
+
+| Choix | Contenu du PDF |
+| --- | --- |
+| Rapport complet | La synthèse (page 1), puis une partie par onglet : indicateurs, graphiques et tableaux de la Vue d'ensemble, de la Délivrabilité, des Ouvertures, des Clics et des Désinscriptions |
+| Synthèse (1 page) | Indicateurs clés, statistiques détaillées et les deux graphiques de la page 1 |
+| Personnaliser… | Cochez les parties à inclure, saisissez le nom de l'entreprise à afficher, et choisissez d'ajouter ou non la liste des désinscrits |
+
+- Le PDF reprend les chiffres du rapport en ligne. Les sélecteurs de la page deviennent du contenu fixe : le graphique dans le temps est par heure s'il tient sur une page, sinon par jour, et chaque graphique est suivi de son tableau.
+- La page 1 calcule les taux sur les e-mails **envoyés** (comme le rapport e-mail habituel) ; les parties suivantes, comme la page en ligne, calculent le taux d'ouverture sur les e-mails **livrés**.
+- La liste des désinscrits contient des données personnelles : elle n'est jamais incluse par défaut, demande le droit de voir les contacts, et son export est enregistré dans le journal d'audit.
+- La carte des clics reste disponible uniquement en ligne.
+
 ## Conseils
 
 - Les ouvertures sont indicatives : certains clients de messagerie préchargent les images.

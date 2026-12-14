@@ -26,6 +26,16 @@ Each report page: filter bar (date range + relevant dimension selectors) → sum
 
 CSV and PDF export per report, generated as a queued job for anything beyond a small inline result set, delivered via signed URL per [14-import-export.md §14.7](14-import-export.md#147-export). PDF export renders the same chart+table via a headless-render step (server-side chart rendering) to avoid relying on client-side screenshotting.
 
+**Campaign PDF report** (`GET /campaigns/{id}/report/pdf`, `reporting.export`), rendered inline with dompdf, charts drawn as SVG in PHP (`App\Modules\Reporting\Support\PdfChartSvg`):
+
+| Parameter | Values | Effect |
+| --- | --- | --- |
+| `sections` | absent or `all` (default), `summary`, or a list (`sections[]=overview&sections[]=clicks` or `overview,clicks`) of `overview`, `deliverability`, `opens`, `clicks`, `unsubscriptions` | Page 1 (summary) is always printed; each listed tab of the web report follows on its own pages. Unknown value → 422. |
+| `include_contacts` | boolean | Adds the recent unsubscribed contacts (e-mails, names). Requires `recipients.view` as well. |
+| `organization` | string ≤ 255 | Name printed in « Entreprise / Organisme » (default: branding setting, then sender name). |
+
+The figures come from `ReportQueryService`, the same source as the web report. Every export is audited as `report.exported` with `sections` and `include_contacts`. Design: [superpowers/specs/2026-12-14-campaign-pdf-full-report-design.md](superpowers/specs/2026-12-14-campaign-pdf-full-report-design.md).
+
 ## 25.5 Drill-Down Navigation
 
 Every report row links to its source detail (campaign name → Campaign Detail Analytics tab, SMTP account name → SMTP Detail Usage tab, template name → Template edit page usage stats) so reporting is a navigational hub, not a dead end.

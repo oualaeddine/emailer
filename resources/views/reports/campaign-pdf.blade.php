@@ -152,6 +152,76 @@
             height: auto;
             display: block;
         }
+
+        .charts-box td.full-chart {
+            width: 100%;
+        }
+
+        .info-compact td {
+            font-size: 10.5px;
+            padding: 3px 3px;
+        }
+
+        .info-compact tr:first-child td {
+            padding-top: 0;
+        }
+
+        .info-compact td.info-label {
+            width: 105px;
+        }
+
+        .info-compact td.info-value {
+            width: 165px;
+        }
+
+        .info-compact a {
+            color: #1f4e9c;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .keep-together {
+            page-break-inside: avoid;
+        }
+
+        .kpi-table + .kpi-table {
+            border-top: 0;
+        }
+
+        .kpi-delta {
+            display: block;
+            font-size: 9px;
+            font-weight: normal;
+            color: #666666;
+            padding-top: 2px;
+        }
+
+        .note {
+            font-size: 9.5px;
+            color: #666666;
+            padding: 6px 2px;
+        }
+
+        .table-caption {
+            font-size: 11px;
+            font-weight: bold;
+            color: #222222;
+            padding: 8px 2px 4px;
+        }
+
+        .details-table thead {
+            display: table-header-group;
+        }
+
+        .details-table tr {
+            page-break-inside: avoid;
+        }
+
+        .details-table td.wrap {
+            word-wrap: break-word;
+        }
     </style>
 </head>
 <body>
@@ -193,6 +263,28 @@
             <td>{{ $sentAt }}</td>
         </tr>
     </table>
+    @if(! empty($extraInfo))
+        <table class="info-table info-compact">
+            @foreach(array_chunk($extraInfo, 2) as $pair)
+                <tr>
+                    @foreach($pair as $info)
+                        <td class="info-label">{{ $info['label'] }}</td>
+                        <td class="info-value">
+                            @if(! empty($info['href']))
+                                <a href="{{ $info['href'] }}">{{ $info['value'] }}</a>
+                            @else
+                                {{ $info['value'] }}
+                            @endif
+                        </td>
+                    @endforeach
+                    @if(count($pair) === 1)
+                        <td class="info-label"></td>
+                        <td class="info-value"></td>
+                    @endif
+                </tr>
+            @endforeach
+        </table>
+    @endif
 
     <div class="section-spacer" style="height: 6px;"></div>
 
@@ -246,5 +338,9 @@
             </td>
         </tr>
     </table>
+
+    @foreach($sections ?? [] as $section)
+        @include('reports.pdf._section', ['section' => $section])
+    @endforeach
 </body>
 </html>

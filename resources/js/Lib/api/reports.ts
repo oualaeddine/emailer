@@ -87,11 +87,29 @@ export async function downloadReportExport(campaignId: Uuid, tab: ReportTab, fal
     triggerBlobDownload(response.data, filename);
 }
 
+/** Content of the PDF report: `all` (default), `summary` (page 1 only) or a list of tabs. */
+export interface ReportPdfOptions {
+    sections?: 'all' | 'summary' | ReportTab[];
+    includeContacts?: boolean;
+    organization?: string;
+}
+
 /**
- * GET /campaigns/{id}/report/pdf — `application/pdf` performance report.
+ * GET /campaigns/{id}/report/pdf — `application/pdf` performance report
+ * (docs/superpowers/specs/2026-12-14-campaign-pdf-full-report-design.md §5).
  */
-export async function downloadReportPdf(campaignId: Uuid, fallbackName: string): Promise<void> {
-    const response = await axios.get<Blob>(reportPdfUrl(campaignId), { responseType: 'blob' });
+export async function downloadReportPdf(campaignId: Uuid, fallbackName: string, options: ReportPdfOptions = {}): Promise<void> {
+    const params: Record<string, unknown> = {};
+    if (options.sections !== undefined) {
+        params.sections = options.sections;
+    }
+    if (options.includeContacts) {
+        params.include_contacts = 1;
+    }
+    if (options.organization?.trim()) {
+        params.organization = options.organization.trim();
+    }
+    const response = await axios.get<Blob>(reportPdfUrl(campaignId), { responseType: 'blob', params });
     const filename = filenameFromDisposition(response.headers['content-disposition']) ?? fallbackName;
     triggerBlobDownload(response.data, filename);
 }

@@ -1,10 +1,10 @@
 {
-  "_DocContent-DLLaQCFg.js": {
-    "file": "assets/DocContent-DLLaQCFg.js",
+  "_DocContent-l2f1qWrU.js": {
+    "file": "assets/DocContent-l2f1qWrU.js",
     "name": "DocContent",
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_fluentui-Ba5Iidyb.js"
+      "_fluentui-CCCEbjUp.js"
     ],
     "dynamicImports": [
       "resources/docs/ar/dialogs/dialog-recipient-form.md?raw",
@@ -103,8 +103,8 @@
       "resources/docs/fr/pages/update-profile-forms.md?raw"
     ]
   },
-  "_fluentui-Ba5Iidyb.js": {
-    "file": "assets/fluentui-Ba5Iidyb.js",
+  "_fluentui-CCCEbjUp.js": {
+    "file": "assets/fluentui-CCCEbjUp.js",
     "name": "fluentui",
     "imports": [
       "_vendor-nfStYNJH.js"
@@ -129,12 +129,11 @@
     "name": "vendor"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BqlHH_nn.css",
+    "file": "assets/app-CqtDWCLS.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
     "names": [
-      "app.css",
       "app.css"
     ]
   },
@@ -235,7 +234,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/ar/pages/campaign-report.md?raw": {
-    "file": "assets/campaign-report-ViSBgBkJ.js",
+    "file": "assets/campaign-report-QFFopeA8.js",
     "name": "campaign-report",
     "src": "resources/docs/ar/pages/campaign-report.md?raw",
     "isDynamicEntry": true
@@ -517,7 +516,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/fr/pages/campaign-report.md?raw": {
-    "file": "assets/campaign-report-FlA0tuH-.js",
+    "file": "assets/campaign-report-BuUSxIcO.js",
     "name": "campaign-report",
     "src": "resources/docs/fr/pages/campaign-report.md?raw",
     "isDynamicEntry": true
@@ -703,52 +702,59 @@
     "isDynamicEntry": true
   },
   "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx": {
-    "file": "assets/EmailBuilder-pNTdd1sL.js",
+    "file": "assets/EmailBuilder-B-cL7wlA.js",
     "name": "EmailBuilder",
     "src": "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
       "resources/js/app.tsx",
-      "_fluentui-Ba5Iidyb.js",
+      "_fluentui-CCCEbjUp.js",
       "_grapesjs-D88KzZFl.js"
     ],
     "css": [
-      "assets/EmailBuilder-C31-JfDj.css"
+      "assets/EmailBuilder-C31-JfDj.css",
+      "assets/app-CqtDWCLS.css"
     ]
   },
   "resources/js/Components/Help/HelpCenter.tsx": {
-    "file": "assets/HelpCenter-Bsbg9aU9.js",
+    "file": "assets/HelpCenter-hce-r638.js",
     "name": "HelpCenter",
     "src": "resources/js/Components/Help/HelpCenter.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_DocContent-DLLaQCFg.js",
+      "_DocContent-l2f1qWrU.js",
       "resources/js/app.tsx",
-      "_fluentui-Ba5Iidyb.js"
+      "_fluentui-CCCEbjUp.js"
+    ],
+    "css": [
+      "assets/app-CqtDWCLS.css"
     ]
   },
   "resources/js/Components/Help/HelpDialogBody.tsx": {
-    "file": "assets/HelpDialogBody-U_zzQDdv.js",
+    "file": "assets/HelpDialogBody-vddGMRNH.js",
     "name": "HelpDialogBody",
     "src": "resources/js/Components/Help/HelpDialogBody.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
       "resources/js/app.tsx",
-      "_DocContent-DLLaQCFg.js",
-      "_fluentui-Ba5Iidyb.js"
+      "_DocContent-l2f1qWrU.js",
+      "_fluentui-CCCEbjUp.js"
+    ],
+    "css": [
+      "assets/app-CqtDWCLS.css"
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-wkATQEep.js",
+    "file": "assets/app-havT9ef9.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_fluentui-Ba5Iidyb.js"
+      "_fluentui-CCCEbjUp.js"
     ],
     "dynamicImports": [
       "resources/js/Components/Help/HelpDialogBody.tsx",
@@ -756,7 +762,7 @@
       "resources/js/Components/Help/HelpCenter.tsx"
     ],
     "css": [
-      "assets/app-BqlHH_nn.css"
+      "assets/app-CqtDWCLS.css"
     ]
   }
 }

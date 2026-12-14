@@ -388,10 +388,11 @@ class ReportQueryService
 
     /**
      * Device / browser / country breakdowns cached by the rollup ({@see CampaignStats::statsByDevice()} …).
+     * Public for the PDF report, which needs them without the click-map HTML rendering of `clicks()`.
      *
      * @return array{device: array<string, mixed>, browser: array<string, array<string, int>>, country: array<string, array<string, int>>}
      */
-    private function engagement(Campaign $campaign): array
+    public function engagement(Campaign $campaign): array
     {
         $device = ['desktop' => [], 'mobile' => [], 'tablet' => [], 'unknown' => []];
         $service = $this->statsService();

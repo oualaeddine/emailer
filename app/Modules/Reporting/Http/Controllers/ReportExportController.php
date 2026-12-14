@@ -18,7 +18,8 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * docs/45 §45.6.5 — `GET /campaigns/{id}/report/export` and `GET /statistics/export` (CSV, `reporting.export`).
+ * docs/45 §45.6.5 — `GET /campaigns/{id}/report/export` and `GET /statistics/export` (CSV, `reporting.export`),
+ * and `GET /campaigns/{id}/report/pdf` (docs/superpowers/specs/2026-12-14-campaign-pdf-full-report-design.md).
  * Streamed directly: the payload is aggregates only (bounded), so no async operation is needed.
  */
 class ReportExportController extends Controller
@@ -52,19 +53,60 @@ class ReportExportController extends Controller
 
         $validated = $request->validate([
             'organization' => ['nullable', 'string', 'max:255'],
+            'include_contacts' => ['nullable', 'boolean'],
         ]);
 
+        $sections = $this->pdfSections($request->input('sections'));
+        $includeContacts = (bool) ($validated['include_contacts'] ?? false);
+        if ($includeContacts) {
+            // Same right as the contact drill-down of the web report: the list holds e-mails and names.
+            Gate::authorize(PermissionName::RecipientsView->value);
+        }
+
         $filename = $pdfReports->filename($campaign);
-        $pdf = $pdfReports->render($campaign, $validated['organization'] ?? null);
+        $pdf = $pdfReports->render($campaign, $validated['organization'] ?? null, [
+            'sections' => $sections,
+            'include_contacts' => $includeContacts,
+        ]);
 
         $this->audit->record('report.exported', $campaign, $request->user(), null, [
             'scope' => 'campaign', 'format' => 'pdf', 'filename' => $filename,
+            'sections' => $sections, 'include_contacts' => $includeContacts,
         ]);
 
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
+    }
+
+    /**
+     * `sections`: absent or `all` = full report, `summary` = page 1 only, else a list (array or comma-separated)
+     * of {@see CampaignPdfReportService::SECTIONS}.
+     *
+     * @return list<string>
+     */
+    private function pdfSections(mixed $raw): array
+    {
+        if ($raw === null || $raw === '' || $raw === 'all') {
+            return CampaignPdfReportService::SECTIONS;
+        }
+        if ($raw === 'summary') {
+            return [];
+        }
+
+        $list = is_string($raw) ? explode(',', $raw) : $raw;
+        if (! is_array($list) || $list === []) {
+            throw ValidationException::withMessages(['sections' => 'Le champ sections est invalide.']);
+        }
+
+        $list = array_map(static fn ($s): string => is_string($s) ? trim($s) : '', $list);
+        $unknown = array_diff($list, CampaignPdfReportService::SECTIONS);
+        if ($unknown !== []) {
+            throw ValidationException::withMessages(['sections' => 'Section inconnue : '.implode(', ', $unknown).'.']);
+        }
+
+        return CampaignPdfReportService::normaliseSections($list);
     }
 
     public function statistics(StatisticsQueryRequest $request): StreamedResponse
