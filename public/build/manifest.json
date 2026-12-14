@@ -1,6 +1,6 @@
 {
-  "_DocContent-CcdGT33z.js": {
-    "file": "assets/DocContent-CcdGT33z.js",
+  "_DocContent-DLLaQCFg.js": {
+    "file": "assets/DocContent-DLLaQCFg.js",
     "name": "DocContent",
     "imports": [
       "_vendor-nfStYNJH.js",
@@ -318,7 +318,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/ar/pages/pagejaunes-search.md?raw": {
-    "file": "assets/pagejaunes-search-BnrBUUKZ.js",
+    "file": "assets/pagejaunes-search-0VWrSb2q.js",
     "name": "pagejaunes-search",
     "src": "resources/docs/ar/pages/pagejaunes-search.md?raw",
     "isDynamicEntry": true
@@ -702,7 +702,7 @@
     "isDynamicEntry": true
   },
   "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx": {
-    "file": "assets/EmailBuilder-CoTcHlXU.js",
+    "file": "assets/EmailBuilder-Q-hlMl8i.js",
     "name": "EmailBuilder",
     "src": "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx",
     "isDynamicEntry": true,
@@ -718,13 +718,13 @@
     ]
   },
   "resources/js/Components/Help/HelpCenter.tsx": {
-    "file": "assets/HelpCenter-bhu160iB.js",
+    "file": "assets/HelpCenter-Dm5VVB_j.js",
     "name": "HelpCenter",
     "src": "resources/js/Components/Help/HelpCenter.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_DocContent-CcdGT33z.js",
+      "_DocContent-DLLaQCFg.js",
       "resources/js/app.tsx",
       "_fluentui-Ba5Iidyb.js"
     ],
@@ -733,14 +733,14 @@
     ]
   },
   "resources/js/Components/Help/HelpDialogBody.tsx": {
-    "file": "assets/HelpDialogBody-CeZCUA_I.js",
+    "file": "assets/HelpDialogBody-Bktz2trc.js",
     "name": "HelpDialogBody",
     "src": "resources/js/Components/Help/HelpDialogBody.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
       "resources/js/app.tsx",
-      "_DocContent-CcdGT33z.js",
+      "_DocContent-DLLaQCFg.js",
       "_fluentui-Ba5Iidyb.js"
     ],
     "css": [
@@ -748,7 +748,7 @@
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-DomXaIcx.js",
+    "file": "assets/app-PVE7UQCb.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
