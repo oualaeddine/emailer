@@ -10,6 +10,7 @@ use App\Modules\PageJaunesIntegration\DataTransferObjects\PageJaunesCompanyDto;
 use App\Modules\PageJaunesIntegration\DataTransferObjects\PageJaunesEmailDto;
 use App\Modules\PageJaunesIntegration\Models\PageJaunesCompanyCache;
 use App\Modules\PageJaunesIntegration\Repositories\PageJaunesCompanyRepository;
+use App\Modules\PageJaunesIntegration\Services\PageJaunesSyncService;
 use App\Modules\Recipients\Models\Recipient;
 use App\Modules\Recipients\Models\RecipientList;
 use Database\Seeders\RolePermissionSeeder;
@@ -183,6 +184,62 @@ class PageJaunesImportAllTest extends TestCase
         $job->refresh();
         $this->assertSame('failed', $job->status);
         $this->assertTrue($job->errors()->where('error_code', 'collect_failed')->exists());
+    }
+
+    public function test_a_duplicate_collect_run_does_nothing(): void
+    {
+        $admin = $this->admin();
+        $this->mockRepository(chunks: [[$this->company(101, 'Atlas BTP', ['contact@atlas.dz'])]]);
+
+        $job = $this->collectingJob($admin, $this->list($admin));
+        $job->update(['started_at' => now()]); // a first run already claimed it
+
+        CollectPageJaunesImportJob::dispatch($job->id, ['wilaya' => 'Alger']);
+
+        $job->refresh();
+        $this->assertSame('collecting', $job->status);
+        $this->assertNull($job->file_path);
+    }
+
+    public function test_failed_leaves_an_import_that_moved_on_untouched(): void
+    {
+        $admin = $this->admin();
+        $job = $this->collectingJob($admin, $this->list($admin));
+        $job->update(['status' => 'completed']);
+
+        (new CollectPageJaunesImportJob($job->id, ['wilaya' => 'Alger']))->failed(new RuntimeException('max attempts'));
+
+        $job->refresh();
+        $this->assertSame('completed', $job->status);
+        $this->assertSame(0, $job->errors()->count());
+    }
+
+    public function test_collect_job_only_upserts_companies_missing_from_cache(): void
+    {
+        $admin = $this->admin();
+        $cache = PageJaunesCompanyCache::query()->create([
+            'pagejaunes_company_id' => 101,
+            'pagejaunes_code' => 'PJ101',
+            'company_name' => 'Atlas BTP',
+        ]);
+        $cache->emails()->create(['pagejaunes_email_id' => 10100, 'email' => 'contact@atlas.dz', 'synced_at' => now()]);
+
+        $this->mockRepository(chunks: [[
+            $this->company(101, 'Atlas BTP', ['contact@atlas.dz']),
+            $this->company(102, 'Nouvelle SARL', ['info@nouvelle.dz']),
+        ]]);
+
+        $sync = Mockery::mock(PageJaunesSyncService::class);
+        $sync->shouldReceive('upsertCompany')
+            ->once()
+            ->withArgs(fn (PageJaunesCompanyDto $dto): bool => $dto->externalId === 102)
+            ->andReturn(new PageJaunesCompanyCache());
+        $this->app->instance(PageJaunesSyncService::class, $sync);
+
+        $job = $this->collectingJob($admin, $this->list($admin));
+        CollectPageJaunesImportJob::dispatch($job->id, ['wilaya' => 'Alger']);
+
+        $this->assertSame('completed', $job->refresh()->status);
     }
 
     /**

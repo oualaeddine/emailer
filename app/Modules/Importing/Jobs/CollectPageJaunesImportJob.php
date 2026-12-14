@@ -4,6 +4,8 @@ namespace App\Modules\Importing\Jobs;
 
 use App\Domain\Enums\ImportJobStatus;
 use App\Modules\Importing\Models\ImportJob;
+use App\Modules\PageJaunesIntegration\DataTransferObjects\PageJaunesCompanyDto;
+use App\Modules\PageJaunesIntegration\Models\PageJaunesCompanyEmailCache;
 use App\Modules\PageJaunesIntegration\Repositories\PageJaunesCompanyRepository;
 use App\Modules\PageJaunesIntegration\Services\PageJaunesSyncService;
 use Illuminate\Bus\Queueable;
@@ -49,22 +51,36 @@ class CollectPageJaunesImportJob implements ShouldQueue
 
     public function handle(PageJaunesCompanyRepository $repository, PageJaunesSyncService $sync): void
     {
+        // Claim the import. The queue may hand the same job out again if it runs past
+        // `retry_after` (90 s in production): only the first run does the work.
+        $claimed = ImportJob::query()
+            ->where('id', $this->importJobId)
+            ->where('status', self::STATUS)
+            ->whereNull('started_at')
+            ->update(['started_at' => now()]);
+        if ($claimed === 0) {
+            return;
+        }
+
         $job = ImportJob::query()->findOrFail($this->importJobId);
-        $job->update(['started_at' => now()]);
 
         /** @var array<string, string> $contacts lower-cased e-mail => company name */
         $contacts = [];
 
         $repository->eachFilteredChunk($this->filters, self::CHUNK, function (Collection $companies) use (&$contacts, $sync): void {
+            $cached = $this->cachedEmails($companies);
+
             foreach ($companies as $company) {
                 if ($company->emails === []) {
                     continue;
                 }
 
-                try {
-                    $sync->upsertCompany($company);
-                } catch (Throwable $e) {
-                    report($e); // the recipient is still imported, only without its company link
+                if (! $this->isCached($company, $cached)) {
+                    try {
+                        $sync->upsertCompany($company);
+                    } catch (Throwable $e) {
+                        report($e); // the recipient is still imported, only without its company link
+                    }
                 }
 
                 $name = (string) ($company->companyName ?? $company->abvCompanyName ?? '');
@@ -102,7 +118,9 @@ class CollectPageJaunesImportJob implements ShouldQueue
     public function failed(Throwable $e): void
     {
         $job = ImportJob::query()->find($this->importJobId);
-        if ($job === null) {
+        // Only a collection still in progress is ours to fail: a late duplicate run
+        // (MaxAttemptsExceeded) must not overwrite an import that has moved on.
+        if ($job === null || $job->status !== self::STATUS) {
             return;
         }
 
@@ -111,6 +129,40 @@ class CollectPageJaunesImportJob implements ShouldQueue
             'message' => 'Collecte Pages Jaunes impossible : '.mb_substr($e->getMessage(), 0, 200),
         ]);
         $job->update(['status' => ImportJobStatus::Failed->value, 'completed_at' => now()]);
+    }
+
+    /**
+     * E-mails already in `pagejaunes_company_cache` for this chunk (the daily sync keeps
+     * most companies there), so only new or changed companies are upserted.
+     *
+     * @param  Collection<int, PageJaunesCompanyDto>  $companies
+     * @return array<int, array<string, true>> source company id => lower-cased e-mails
+     */
+    private function cachedEmails(Collection $companies): array
+    {
+        $rows = PageJaunesCompanyEmailCache::query()
+            ->join('pagejaunes_company_cache', 'pagejaunes_company_cache.id', '=', 'pagejaunes_company_emails_cache.pagejaunes_company_cache_id')
+            ->whereIn('pagejaunes_company_cache.pagejaunes_company_id', $companies->map(fn ($c) => $c->externalId)->all())
+            ->get(['pagejaunes_company_cache.pagejaunes_company_id', 'pagejaunes_company_emails_cache.email']);
+
+        $cached = [];
+        foreach ($rows as $row) {
+            $cached[(int) $row->pagejaunes_company_id][mb_strtolower(trim($row->email))] = true;
+        }
+
+        return $cached;
+    }
+
+    /** @param  array<int, array<string, true>>  $cached */
+    private function isCached(PageJaunesCompanyDto $company, array $cached): bool
+    {
+        foreach ($company->emails as $email) {
+            if (! isset($cached[$company->externalId][mb_strtolower(trim($email->email))])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** @param  array<string, string>  $contacts */
