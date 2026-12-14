@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Badge, Button, Checkbox, Spinner, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { useText } from '@/Hooks/useText';
 import { createImportFromPageJaunes } from '@/Lib/api/imports';
@@ -14,7 +14,8 @@ import { missingLabels } from '@/Components/Imports/labels';
 const useStyles = makeStyles({
     row: { display: 'flex', flexDirection: 'column', padding: tokens.spacingVerticalXS },
     list: { display: 'flex', flexDirection: 'column', maxHeight: '320px', overflowY: 'auto' },
-    meta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacingHorizontalS },
+    meta: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: tokens.spacingHorizontalS },
+    selection: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: tokens.spacingHorizontalS },
     pager: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
 });
 
@@ -59,6 +60,24 @@ export function PageJaunesPicker({ busy, onSubmit }: Props) {
         setSearched(false);
     }
 
+    const selectableOnPage = useMemo(() => results.filter((c) => c.emails.length > 0), [results]);
+    const allPageSelected =
+        selectableOnPage.length > 0 && selectableOnPage.every((c) => selected[c.external_id] !== undefined);
+
+    function toggleSelectPage() {
+        setSelected((prev) => {
+            const next = { ...prev };
+            for (const c of selectableOnPage) {
+                if (allPageSelected) {
+                    delete next[c.external_id];
+                } else {
+                    next[c.external_id] = c;
+                }
+            }
+            return next;
+        });
+    }
+
     const companies = Object.values(selected).filter((c) => c.emails.length > 0);
     const contacts = companies.flatMap((c) =>
         c.emails.map((e) => ({ email: e.email, company_name: c.company_name ?? c.abv_company_name, external_id: c.external_id })),
@@ -79,7 +98,28 @@ export function PageJaunesPicker({ busy, onSubmit }: Props) {
             {!loading && searched && results.length === 0 && <Text>{t.pagejaunes.noResults}</Text>}
             {!loading && searched && results.length > 0 && (
                 <div className={styles.meta}>
-                    <Text size={200}>{t.pagejaunes.resultsCount.replace('{count}', String(meta.total))}</Text>
+                    <div className={styles.selection}>
+                        <Text size={200}>{t.pagejaunes.resultsCount.replace('{count}', String(meta.total))}</Text>
+                        {selectableOnPage.length > 0 && (
+                            <Button size="small" appearance="subtle" onClick={toggleSelectPage}>
+                                {allPageSelected ? t.pagejaunes.clearSelection : t.pagejaunes.selectAllPage}
+                            </Button>
+                        )}
+                        {companies.length > 0 && (
+                            <>
+                                <Text size={200}>
+                                    {t.pagejaunes.selectedSummary
+                                        .replace('{companies}', String(companies.length))
+                                        .replace('{emails}', String(contacts.length))}
+                                </Text>
+                                {!allPageSelected && (
+                                    <Button size="small" appearance="subtle" onClick={() => setSelected({})}>
+                                        {t.pagejaunes.clearSelection}
+                                    </Button>
+                                )}
+                            </>
+                        )}
+                    </div>
                     {meta.last_page > 1 && activeFilters && (
                         <div className={styles.pager}>
                             <Button
