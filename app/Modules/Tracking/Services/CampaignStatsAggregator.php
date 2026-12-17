@@ -224,11 +224,21 @@ class CampaignStatsAggregator
 
         // Opens.
         $opens = $byType->get('opened', collect());
+        $clicks = $byType->get('clicked', collect());
+        $firstClickAt = $m->clicked_at ?? $clicks->first()?->occurred_at;
         foreach ($opens as $event) {
             $add($event->occurred_at, 'opens');
         }
         $firstOpenAt = $m->opened_at ?? $opens->first()?->occurred_at;
-        $add($firstOpenAt, 'opens', max(0, (int) $m->open_count - $opens->count()) ?: ($opens->isEmpty() && $m->opened_at !== null ? 1 : 0));
+        $impliedOpens = max(0, (int) $m->open_count - $opens->count()) ?: ($opens->isEmpty() && $m->opened_at !== null ? 1 : 0);
+        // A click implies an open (the e-mail was open to be clicked): a message clicked with no recorded open
+        // (pixel blocked or images off in the mail client) counts one open at its first click, as Brevo does.
+        // Also fixes messages clicked before TrackingEventRecorder::recordClick() stamped `opened_at`.
+        if ($firstOpenAt === null && $firstClickAt !== null) {
+            $firstOpenAt = $firstClickAt;
+            $impliedOpens = 1;
+        }
+        $add($firstOpenAt, 'opens', $impliedOpens);
         if ($firstOpenAt !== null) {
             $add($firstOpenAt, 'unique_opens');
             if ($opens->isNotEmpty() && $opens->every(fn (object $e): bool => (bool) $e->is_proxy_open)) {
@@ -237,11 +247,9 @@ class CampaignStatsAggregator
         }
 
         // Clicks.
-        $clicks = $byType->get('clicked', collect());
         foreach ($clicks as $event) {
             $add($event->occurred_at, 'clicks');
         }
-        $firstClickAt = $m->clicked_at ?? $clicks->first()?->occurred_at;
         $add($firstClickAt, 'clicks', max(0, (int) $m->click_count - $clicks->count()) ?: ($clicks->isEmpty() && $m->clicked_at !== null ? 1 : 0));
         if ($firstClickAt !== null) {
             $add($firstClickAt, 'unique_clicks');

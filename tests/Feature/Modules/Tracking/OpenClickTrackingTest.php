@@ -70,7 +70,7 @@ class OpenClickTrackingTest extends TestCase
         $message = Message::factory()->create(['status' => MessageStatus::Delivered->value]);
         $url = app(TrackingUrlGenerator::class)->signedOpenUrl($message);
 
-        $response = $this->withHeaders(['User-Agent' => 'GoogleImageProxy'])->get($url);
+        $response = $this->withHeaders(['User-Agent' => 'Mimecast Security Scanner'])->get($url);
 
         // Still returns a valid pixel image to the requester (a bot-filtered
         // hit must look identical from the outside, docs/21 §21.5).
@@ -81,6 +81,58 @@ class OpenClickTrackingTest extends TestCase
         $this->assertSame(0, $message->open_count);
         $this->assertNull($message->opened_at);
         $this->assertSame(MessageStatus::Delivered->value, $message->status);
+    }
+
+    public function test_mail_provider_image_proxies_count_as_opens(): void
+    {
+        // Gmail, Yahoo and Outlook.com load images through their own proxy when the recipient opens the message.
+        foreach ([
+            'Mozilla/5.0 (Windows NT 5.1; rv:11.0) Gecko Firefox/11.0 (via ggpht.com GoogleImageProxy)',
+            'YahooMailProxy; https://help.yahoo.com/kb/yahoo-mail-proxy-SLN28749.html',
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Thunderbird/115.0',
+        ] as $userAgent) {
+            $message = Message::factory()->create(['status' => MessageStatus::Delivered->value]);
+            $url = app(TrackingUrlGenerator::class)->signedOpenUrl($message);
+
+            $this->withHeaders(['User-Agent' => $userAgent])->get($url)->assertOk();
+
+            $this->assertSame(1, $message->refresh()->open_count, $userAgent);
+        }
+    }
+
+    public function test_crawlers_and_scanners_are_still_filtered(): void
+    {
+        $detector = app(\App\Modules\Tracking\Support\BotUserAgentDetector::class);
+
+        foreach (['Googlebot/2.1 (+http://www.google.com/bot.html)', 'Slackbot-LinkExpanding 1.0', 'bingbot/2.0', 'Mimecast Security Scanner', 'Barracuda Sentinel', ''] as $bot) {
+            $this->assertTrue($detector->isBot($bot), $bot);
+        }
+        foreach (['Mozilla/5.0 (via ggpht.com GoogleImageProxy)', 'Thunderbird/115.0', 'Microsoft Outlook 16.0'] as $client) {
+            $this->assertFalse($detector->isBot($client), $client);
+        }
+    }
+
+    public function test_a_click_without_a_recorded_open_also_counts_the_open(): void
+    {
+        $message = Message::factory()->create(['status' => MessageStatus::Delivered->value]);
+        $click = app(TrackingUrlGenerator::class)->signedClickUrl($message, 'https://example.com/promo');
+
+        $this->get($click)->assertStatus(302);
+
+        $message->refresh();
+        $this->assertNotNull($message->opened_at);
+        $this->assertSame(1, $message->open_count);
+        $firstOpenedAt = $message->opened_at;
+
+        // A later pixel load is one more open, not a new first open.
+        $this->travel(5)->minutes();
+        $pixel = app(TrackingUrlGenerator::class)->signedOpenUrl($message);
+        $this->withHeaders(['User-Agent' => 'Mozilla/5.0 real client'])->get($pixel)->assertOk();
+
+        $message->refresh();
+        $this->assertSame(2, $message->open_count);
+        $this->assertTrue($firstOpenedAt->equalTo($message->opened_at));
+        $this->assertSame(MessageStatus::Clicked->value, $message->status);
     }
 
     public function test_open_never_downgrades_a_later_status(): void

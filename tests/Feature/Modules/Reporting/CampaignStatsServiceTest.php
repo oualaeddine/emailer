@@ -194,6 +194,24 @@ class CampaignStatsServiceTest extends TestCase
         $this->assertSame(0.5, $rates['click_to_open_rate']);
     }
 
+    public function test_a_clicked_message_without_a_recorded_open_counts_as_opened(): void
+    {
+        // Clicked before the recorder stamped implied opens (or pixel blocked): no opened_at, no open event.
+        $clicker = $this->message('sofiane@gmail.com', ['sent_at' => $this->h1, 'delivered_at' => $this->h1, 'clicked_at' => $this->h2, 'click_count' => 1, 'status' => 'clicked']);
+        MessageEvent::factory()->forMessage($clicker)->create(['event_type' => 'clicked', 'occurred_at' => $this->h2, 'url' => 'https://pagesjaunes.dz/promo']);
+
+        RollupCampaignStatsJob::dispatchSync($this->campaign->id);
+        $stats = $this->stats()->globalStats($this->campaign->fresh());
+
+        // 2 openers in the fixture + the clicker; every clicker is an opener.
+        $this->assertSame(3, $stats['uniqueViews']);
+        $this->assertSame(4, $stats['viewed']);
+        $this->assertSame(2, $stats['uniqueClicks']);
+        $this->assertGreaterThanOrEqual($stats['uniqueClicks'], $stats['uniqueViews']);
+        // gmail.com: amina (pixel open) + sofiane (implied by the click).
+        $this->assertSame(2, $this->stats()->statsByDomain($this->campaign->fresh())['gmail.com']['uniqueViews']);
+    }
+
     public function test_global_stats_rolls_up_inline_for_small_campaigns(): void
     {
         $stats = $this->stats()->globalStats($this->campaign);

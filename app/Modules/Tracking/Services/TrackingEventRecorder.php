@@ -117,10 +117,17 @@ class TrackingEventRecorder
 
         $enriched = $this->enricher->enrich($context);
         $firstClick = $message->clicked_at === null;
+        // A click implies an open: when the pixel was never loaded (images blocked by the mail client), the
+        // click stamps the open too, so a clicker is always an opener (same rule as Brevo, and as the rollup).
+        $impliedOpen = $message->opened_at === null;
 
         $message->click_count = $message->click_count + 1;
         if ($firstClick) {
             $message->clicked_at = now();
+        }
+        if ($impliedOpen) {
+            $message->opened_at = now();
+            $message->open_count = max(1, (int) $message->open_count);
         }
         $this->advanceStatusIfEarlier($message, MessageStatus::Clicked);
         self::withoutModelSync(fn () => $message->save());
@@ -143,7 +150,12 @@ class TrackingEventRecorder
         }
 
         if ($this->countsForRecipient($message)) {
-            $this->touchRecipient((int) $message->recipient_id, ['clicked' => $firstClick ? 1 : 0], ['last_clicked_at' => now()], true);
+            $this->touchRecipient(
+                (int) $message->recipient_id,
+                ['clicked' => $firstClick ? 1 : 0, 'opened' => $impliedOpen ? 1 : 0],
+                ['last_clicked_at' => now()] + ($impliedOpen ? ['last_opened_at' => now()] : []),
+                true,
+            );
         }
 
         return $event;

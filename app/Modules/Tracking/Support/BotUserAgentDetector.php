@@ -28,15 +28,21 @@ class BotUserAgentDetector
      * `User-Agent` header. Covers:
      * - Apple Mail Privacy Protection's prefetch proxy (fetches every
      *   image at delivery time regardless of whether the recipient ever
-     *   opens the message).
+     *   opens the message; a genuine proxy fetch is counted apart through
+     *   {@see AppleMppDetector::bypassesBotFilter()}).
      * - Corporate/security email gateway scanners that prefetch links and
      *   images to scan for malware before delivery.
-     * - Generic bot/crawler/spider User-Agent conventions.
+     * - Link-preview fetchers.
+     *
+     * Mailbox providers' image proxies are NOT bots: Gmail
+     * (`GoogleImageProxy`), Yahoo (`YahooMailProxy`) and Outlook.com load the
+     * pixel through their own servers when the recipient opens the message,
+     * so they are real opens. Filtering `GoogleImageProxy` discarded every
+     * Gmail open.
      */
     private const BOT_UA_PATTERNS = [
         'applemailproxy',
         'apple-mail/',
-        'googleimageproxy',
         'yahoo! slurp',
         'proofpoint',
         'mimecast',
@@ -45,12 +51,19 @@ class BotUserAgentDetector
         'messagelabs',
         'outlook-ews',
         'facebookexternalhit',
-        'bot',
         'crawler',
         'spider',
         'scanner',
-        'preview',
+        'linkpreview',
+        'link preview',
     ];
+
+    /**
+     * Generic crawler names ending in "bot" (Googlebot/2.1, bingbot,
+     * Slackbot-LinkExpanding, YandexBot …): a word ending, not any substring
+     * "bot", so a real client whose name merely contains it is not dropped.
+     */
+    private const BOT_UA_REGEX = '/bot\b/i';
 
     /**
      * A missing/empty User-Agent is itself treated as suspicious: every
@@ -74,6 +87,6 @@ class BotUserAgentDetector
             }
         }
 
-        return false;
+        return preg_match(self::BOT_UA_REGEX, $userAgent) === 1;
     }
 }

@@ -162,7 +162,7 @@ class TrackingEnrichmentTest extends TestCase
     {
         $message = $this->campaignMessage();
 
-        $this->open($message, 'GoogleImageProxy');
+        $this->open($message, 'Googlebot/2.1 (+http://www.google.com/bot.html)');
         $this->open($message, '');
 
         $this->assertSame(0, MessageEvent::query()->count());
