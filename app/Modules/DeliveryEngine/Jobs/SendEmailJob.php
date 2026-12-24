@@ -92,7 +92,10 @@ class SendEmailJob implements ShouldQueue
         if ($account === null) {
             // No usable account: wait 5 to 10 minutes, spread at random, so
             // thousands of waiting messages do not all wake up together.
-            static::dispatch($this->messageId, $this->excludedAccountIds)->delay(now()->addSeconds(300 + random_int(0, 300)));
+            // The exclusions are dropped: they only steer the immediate next
+            // attempt, and keeping them would block the message forever once
+            // every account has failed it. Max attempts still bounds retries.
+            static::dispatch($this->messageId)->delay(now()->addSeconds(300 + random_int(0, 300)));
 
             return;
         }

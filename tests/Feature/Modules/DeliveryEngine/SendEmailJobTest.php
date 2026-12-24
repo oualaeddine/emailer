@@ -308,4 +308,31 @@ class SendEmailJobTest extends TestCase
 
         Bus::assertNothingDispatched();
     }
+
+    public function test_message_whose_every_account_is_excluded_waits_then_tries_them_again(): void
+    {
+        $account = $this->createAccount();
+        $message = $this->createMessage('frank@example.com');
+
+        Bus::fake();
+
+        // The only account failed once for this message, so it is excluded.
+        $this->runJob($message->id, [$account->id]);
+
+        $this->assertSame([], FakeSmtpManager::$sent);
+        $this->assertSame(MessageStatus::Queued->value, $message->refresh()->status);
+
+        $retry = null;
+        Bus::assertDispatched(SendEmailJob::class, function (SendEmailJob $job) use (&$retry): bool {
+            $retry = $job;
+
+            return $job->excludedAccountIds === [] && $job->delay !== null;
+        });
+
+        // The account works again: the waiting message goes out.
+        $this->app->call([$retry, 'handle']);
+
+        $this->assertCount(1, FakeSmtpManager::$sent);
+        $this->assertSame(MessageStatus::Accepted->value, $message->refresh()->status);
+    }
 }
