@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import {
     Button,
     Dialog,
@@ -173,6 +173,7 @@ export default function Domains() {
                 title={t.domains.title}
                 actions={
                     <>
+                        <Button onClick={() => router.visit('/settings/senders')}>{t.senders.manage}</Button>
                         <Button appearance="primary" icon={<AddRegular />} onClick={() => setAddOpen(true)}>
                             {t.domains.addDomain}
                         </Button>

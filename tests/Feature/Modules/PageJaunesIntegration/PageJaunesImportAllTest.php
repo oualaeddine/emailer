@@ -55,6 +55,59 @@ class PageJaunesImportAllTest extends TestCase
         });
     }
 
+    public function test_wizard_select_all_needs_no_list_and_does_not_commit(): void
+    {
+        Queue::fake();
+        $this->mockRepository(count: 312);
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->postJson('/api/v1/pagejaunes/import-all', ['wilaya' => 'Bejaia', 'wizard' => true])
+            ->assertStatus(202)
+            ->assertJsonPath('data.status', 'collecting')
+            ->assertJsonPath('data.list_ids', [])
+            ->assertJsonPath('data.mapping', []);
+
+        Queue::assertPushed(CollectPageJaunesImportJob::class, fn (CollectPageJaunesImportJob $job): bool => $job->commit === false);
+        $this->assertFalse(ImportJob::query()->sole()->isWizardJob());
+    }
+
+    public function test_wizard_select_all_collects_every_page_then_waits_for_the_next_steps(): void
+    {
+        $admin = $this->admin();
+        // 60 companies in 3 chunks: more than the 25 of one results page.
+        $chunks = array_chunk(array_map(
+            fn (int $i): PageJaunesCompanyDto => $this->company($i, "Société {$i}", ["contact{$i}@exemple.dz"]),
+            range(1, 60),
+        ), 20);
+        $this->mockRepository(count: 60, chunks: $chunks);
+
+        $id = $this->actingAs($admin)->postJson('/api/v1/pagejaunes/import-all', ['wilaya' => 'Alger', 'wizard' => true])
+            ->assertStatus(202)->json('data.id');
+
+        $this->actingAs($admin)->getJson("/api/v1/import-jobs/{$id}")
+            ->assertOk()->assertJsonPath('data.status', 'pending')->assertJsonPath('data.total_rows', 60);
+        $this->assertSame(0, Recipient::query()->count());
+
+        $mapping = $this->actingAs($admin)->getJson("/api/v1/import-jobs/{$id}/preview")
+            ->assertOk()->assertJsonPath('data.total_rows', 60)->json('data.suggested_mapping');
+        $list = $this->list($admin);
+        $this->actingAs($admin)->putJson("/api/v1/import-jobs/{$id}/mapping", ['mapping' => $mapping])->assertOk();
+        $this->actingAs($admin)->putJson("/api/v1/import-jobs/{$id}/settings", ['list_ids' => [$list->uuid], 'update_existing' => true])->assertOk();
+        $this->actingAs($admin)->postJson("/api/v1/import-jobs/{$id}/commit")->assertStatus(202);
+
+        $this->assertSame(60, $list->recipients()->count());
+    }
+
+    public function test_an_import_still_collecting_cannot_be_edited_or_previewed(): void
+    {
+        $admin = $this->admin();
+        $job = $this->collectingJob($admin, $this->list($admin));
+
+        $this->actingAs($admin)->getJson("/api/v1/import-jobs/{$job->uuid}/preview")->assertStatus(409);
+        $this->actingAs($admin)->putJson("/api/v1/import-jobs/{$job->uuid}/mapping", ['mapping' => CollectPageJaunesImportJob::MAPPING])
+            ->assertStatus(409);
+    }
+
     public function test_import_all_requires_a_filter(): void
     {
         Queue::fake();

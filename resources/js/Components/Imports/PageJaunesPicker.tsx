@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge, Button, Checkbox, Spinner, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { useText } from '@/Hooks/useText';
 import { createImportFromPageJaunes } from '@/Lib/api/imports';
-import { searchPageJaunes } from '@/Lib/api/pagejaunes';
+import { createImportFromAllPageJaunes, searchPageJaunes } from '@/Lib/api/pagejaunes';
 import {
     EMPTY_PAGEJAUNES_FILTERS,
     PageJaunesFiltersBar,
@@ -38,9 +38,20 @@ export function PageJaunesPicker({ busy, onSubmit }: Props) {
     const [results, setResults] = useState<PageJaunesCompany[]>([]);
     const [meta, setMeta] = useState<PageJaunesSearchMeta>({ current_page: 1, per_page: 25, total: 0, last_page: 1 });
     const [selected, setSelected] = useState<Record<number, PageJaunesCompany>>({});
+    // Every result of the active filters (all pages), not only the ticked companies.
+    const [allResults, setAllResults] = useState(false);
+    const mounted = useRef(true);
+
+    useEffect(() => {
+        mounted.current = true;
+        return () => {
+            mounted.current = false;
+        };
+    }, []);
 
     async function runSearch(nextFilters: PageJaunesSearchParams, page = 1) {
         setLoading(true);
+        if (nextFilters !== activeFilters) setAllResults(false);
         try {
             const response = await searchPageJaunes({ ...nextFilters, page });
             setResults(response.data);
@@ -58,6 +69,7 @@ export function PageJaunesPicker({ busy, onSubmit }: Props) {
         setResults([]);
         setMeta({ current_page: 1, per_page: 25, total: 0, last_page: 1 });
         setSearched(false);
+        setAllResults(false);
     }
 
     const selectableOnPage = useMemo(() => results.filter((c) => c.emails.length > 0), [results]);
@@ -83,6 +95,22 @@ export function PageJaunesPicker({ busy, onSubmit }: Props) {
         c.emails.map((e) => ({ email: e.email, company_name: c.company_name ?? c.abv_company_name, external_id: c.external_id })),
     );
 
+    const totalLabel = meta.total.toLocaleString('fr-FR');
+
+    function submit() {
+        if (allResults && activeFilters) {
+            onSubmit(async () => {
+                const job = await createImportFromAllPageJaunes(activeFilters, () => mounted.current);
+                if (job === null) throw { response: { data: { message: t.pagejaunes.collectFailed } } };
+
+                return job;
+            });
+
+            return;
+        }
+        onSubmit(() => createImportFromPageJaunes(companies.map((c) => c.external_id), contacts));
+    }
+
     return (
         <>
             <Text>{t.imports.wizard.pagejaunesLabel}</Text>
@@ -100,12 +128,33 @@ export function PageJaunesPicker({ busy, onSubmit }: Props) {
                 <div className={styles.meta}>
                     <div className={styles.selection}>
                         <Text size={200}>{t.pagejaunes.resultsCount.replace('{count}', String(meta.total))}</Text>
-                        {selectableOnPage.length > 0 && (
-                            <Button size="small" appearance="subtle" onClick={toggleSelectPage}>
+                        {!allResults && selectableOnPage.length > 0 && (
+                            <Button size="small" appearance="subtle" disabled={busy} onClick={toggleSelectPage}>
                                 {allPageSelected ? t.pagejaunes.clearSelection : t.pagejaunes.selectAllPage}
                             </Button>
                         )}
-                        {companies.length > 0 && (
+                        {!allResults && meta.last_page > 1 && (
+                            <Button size="small" disabled={busy} onClick={() => setAllResults(true)}>
+                                {t.pagejaunes.selectAllResults.replace('{count}', totalLabel)}
+                            </Button>
+                        )}
+                        {allResults && (
+                            <>
+                                <Text size={200}>{t.pagejaunes.allResultsSelected.replace('{count}', totalLabel)}</Text>
+                                <Button
+                                    size="small"
+                                    appearance="subtle"
+                                    disabled={busy}
+                                    onClick={() => {
+                                        setAllResults(false);
+                                        setSelected({});
+                                    }}
+                                >
+                                    {t.pagejaunes.clearSelection}
+                                </Button>
+                            </>
+                        )}
+                        {!allResults && companies.length > 0 && (
                             <>
                                 <Text size={200}>
                                     {t.pagejaunes.selectedSummary
@@ -149,8 +198,8 @@ export function PageJaunesPicker({ busy, onSubmit }: Props) {
                 {results.map((company) => (
                     <div key={company.external_id} className={styles.row}>
                         <Checkbox
-                            checked={selected[company.external_id] !== undefined}
-                            disabled={company.emails.length === 0}
+                            checked={allResults ? company.emails.length > 0 : selected[company.external_id] !== undefined}
+                            disabled={allResults || company.emails.length === 0}
                             label={[company.company_name ?? company.abv_company_name ?? company.code, company.wilaya_label].filter(Boolean).join(' — ')}
                             onChange={(_, d) =>
                                 setSelected((s) => {
@@ -179,18 +228,14 @@ export function PageJaunesPicker({ busy, onSubmit }: Props) {
             <div>
                 <Button
                     appearance="primary"
-                    disabled={busy || contacts.length === 0}
-                    onClick={() =>
-                        onSubmit(() =>
-                            createImportFromPageJaunes(
-                                companies.map((c) => c.external_id),
-                                contacts,
-                            ),
-                        )
-                    }
+                    disabled={busy || (!allResults && contacts.length === 0)}
+                    onClick={submit}
                 >
-                    {t.common.continue} ({contacts.length} {missingLabels.contactsCount})
+                    {allResults
+                        ? `${t.common.continue} (${t.pagejaunes.resultsCount.replace('{count}', totalLabel)})`
+                        : `${t.common.continue} (${contacts.length} ${missingLabels.contactsCount})`}
                 </Button>
+                {busy && allResults && <Text block size={200}>{t.pagejaunes.collectingAll}</Text>}
             </div>
         </>
     );

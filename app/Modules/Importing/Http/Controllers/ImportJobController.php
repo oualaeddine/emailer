@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Importing\Http\Requests\StoreImportJobRequest;
 use App\Modules\Importing\Http\Resources\ImportJobResource;
 use App\Modules\Importing\Http\Resources\ImportRowResource;
+use App\Modules\Importing\Jobs\CollectPageJaunesImportJob;
 use App\Modules\Importing\Jobs\CommitImportJob;
 use App\Modules\Importing\Jobs\ParseImportFileJob;
 use App\Modules\Importing\Models\ImportJob;
@@ -97,7 +98,10 @@ class ImportJobController extends Controller
     {
         Gate::authorize(PermissionName::RecipientsImport->value);
 
-        return response()->json(['data' => $previews->build($this->find($uuid))]);
+        $job = $this->find($uuid);
+        abort_if($job->file_path === null, 409, 'La collecte des contacts est encore en cours.');
+
+        return response()->json(['data' => $previews->build($job)]);
     }
 
     public function updateMapping(Request $request, string $uuid, ImportMappingService $mappings): ImportJobResource
@@ -255,6 +259,7 @@ class ImportJobController extends Controller
     /** Mapping/settings are frozen once the import started: re-mapping would delete staged rows mid-commit. */
     private function assertEditable(ImportJob $job): void
     {
+        abort_if($job->status === CollectPageJaunesImportJob::STATUS, 409, 'La collecte des contacts est encore en cours.');
         abort_if(in_array($job->status, ['importing', 'completed', 'completed_with_errors'], true), 409, 'Import déjà lancé.');
     }
 

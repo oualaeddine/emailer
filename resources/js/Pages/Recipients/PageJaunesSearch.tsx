@@ -158,6 +158,8 @@ export default function PageJaunesSearch() {
     const [error, setError] = useState<string | null>(null);
 
     const [selected, setSelected] = useState<Record<number, PageJaunesCompany>>({});
+    // Every result of the active filters (all pages), not only the ticked companies.
+    const [allResults, setAllResults] = useState(false);
     const [assignOpen, setAssignOpen] = useState(false);
     // 'selected': the ticked companies; 'all': every result of the active filters (background import).
     const [assignMode, setAssignMode] = useState<'selected' | 'all'>('selected');
@@ -197,6 +199,7 @@ export default function PageJaunesSearch() {
     async function runSearch(nextFilters: PageJaunesSearchParams, page = 1) {
         setLoading(true);
         setError(null);
+        if (nextFilters !== activeFilters) setAllResults(false);
         try {
             const response = await searchPageJaunes({ ...nextFilters, page });
             setResults(response.data);
@@ -217,6 +220,7 @@ export default function PageJaunesSearch() {
         setMeta({ current_page: 1, per_page: 25, total: 0, last_page: 1 });
         setSearched(false);
         setError(null);
+        setAllResults(false);
     }
 
     const selectableOnPage = useMemo(() => results.filter((c) => c.emails.length > 0), [results]);
@@ -284,6 +288,7 @@ export default function PageJaunesSearch() {
                 newListName.trim() === '' ? null : { name: newListName.trim() },
             );
             setAllStarted(job);
+            setAllResults(false);
             setAssignSuccess(null);
             setAssignOpen(false);
             setSelectedListIds([]);
@@ -338,6 +343,7 @@ export default function PageJaunesSearch() {
             setResults([]);
             setMeta({ current_page: 1, per_page: 25, total: 0, last_page: 1 });
             setSearched(false);
+            setAllResults(false);
         }
     }
 
@@ -405,12 +411,32 @@ export default function PageJaunesSearch() {
                                 {t.pagejaunes.resultsCount.replace('{count}', String(meta.total))}
                             </Text>
                         )}
-                        {selectableOnPage.length > 0 && (
+                        {!allResults && selectableOnPage.length > 0 && (
                             <Button size="small" appearance="subtle" onClick={toggleSelectPage}>
                                 {allPageSelected ? t.pagejaunes.clearSelection : t.pagejaunes.selectAllPage}
                             </Button>
                         )}
-                        {selectedCompanies.length > 0 && (
+                        {!allResults && searched && activeFilters && meta.last_page > 1 && (
+                            <Button size="small" onClick={() => setAllResults(true)}>
+                                {t.pagejaunes.selectAllResults.replace('{count}', totalLabel)}
+                            </Button>
+                        )}
+                        {allResults && (
+                            <>
+                                <Text size={200}>{t.pagejaunes.allResultsSelected.replace('{count}', totalLabel)}</Text>
+                                <Button
+                                    size="small"
+                                    appearance="subtle"
+                                    onClick={() => {
+                                        setAllResults(false);
+                                        setSelected({});
+                                    }}
+                                >
+                                    {t.pagejaunes.clearSelection}
+                                </Button>
+                            </>
+                        )}
+                        {!allResults && selectedCompanies.length > 0 && (
                             <>
                                 <Text size={200}>
                                     {t.pagejaunes.selectedSummary
@@ -424,7 +450,7 @@ export default function PageJaunesSearch() {
                         )}
                     </div>
                     <div className={styles.toolbarRight}>
-                        {searched && activeFilters && meta.total > 0 && (
+                        {!allResults && searched && activeFilters && meta.total > 0 && (
                             <Button icon={<PeopleAddRegular />} onClick={() => openAssign('all')}>
                                 {t.pagejaunes.addAllResults.replace('{count}', totalLabel)}
                             </Button>
@@ -432,10 +458,10 @@ export default function PageJaunesSearch() {
                         <Button
                             appearance="primary"
                             icon={<PeopleListRegular />}
-                            disabled={selectedContacts.length === 0}
-                            onClick={() => openAssign('selected')}
+                            disabled={!allResults && selectedContacts.length === 0}
+                            onClick={() => openAssign(allResults ? 'all' : 'selected')}
                         >
-                            {t.pagejaunes.assignToList} ({selectedContacts.length})
+                            {t.pagejaunes.assignToList} ({allResults ? totalLabel : selectedContacts.length})
                         </Button>
                     </div>
                 </div>
@@ -449,13 +475,13 @@ export default function PageJaunesSearch() {
             <div className={styles.results}>
                 {results.map((company) => {
                     const hasEmails = company.emails.length > 0;
-                    const isChecked = selected[company.external_id] !== undefined;
+                    const isChecked = allResults ? hasEmails : selected[company.external_id] !== undefined;
                     return (
                         <Card key={company.external_id} className={styles.card}>
                             <div className={styles.cardHeader}>
                                 <Checkbox
                                     checked={isChecked}
-                                    disabled={!hasEmails}
+                                    disabled={allResults || !hasEmails}
                                     aria-label={company.company_name ?? company.abv_company_name ?? company.code}
                                     onChange={(_, d) => toggleCompany(company, Boolean(d.checked))}
                                 />
