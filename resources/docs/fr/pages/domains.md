@@ -17,6 +17,10 @@ La page **Domaines** affiche vos domaines d'envoi et l'état de leurs enregistre
 3. Copiez les valeurs DKIM, SPF et DMARC dans la zone DNS de votre hébergeur ou registrar.
 4. Revenez et cliquez sur **Vérifier** : chaque enregistrement affiche son statut.
 
+Si le domaine appartient à un client, transmettez-lui ces trois enregistrements : c'est lui, ou son hébergeur, qui les publie.
+
+Dès que l'enregistrement **DKIM** est valide, tous les e-mails envoyés avec une adresse de ce domaine sont signés automatiquement au nom du domaine, quel que soit le compte SMTP utilisé. Si l'enregistrement est retiré du DNS, relancez **Vérifier** : la signature s'arrête.
+
 La propagation DNS peut prendre de quelques minutes à plusieurs heures ; si la vérification échoue, patientez puis réessayez.
 
 ## Associer les expéditeurs
@@ -25,6 +29,6 @@ Une fois le domaine authentifié, les [expéditeurs](help:senders) qui l'utilise
 
 ## Conseils
 
-- Ne supprimez pas un enregistrement SPF existant : fusionnez les nouvelles valeurs avec les anciennes.
+- Un domaine ne doit avoir qu'un seul enregistrement SPF. S'il en a déjà un, cliquez sur **Vérifier** : la page affiche la valeur complétée à mettre à sa place.
 - Commencez DMARC avec une politique souple, puis durcissez-la une fois les envois stabilisés.
 - Un domaine non authentifié est une cause fréquente de rejets visibles dans les [journaux transactionnels](help:transactional-logs).

@@ -65,6 +65,7 @@ function RecordCard({ record }: { record: DnsRecord }) {
             <CopyRow label={t.domains.recordType} value={record.type} />
             <CopyRow label={t.domains.host} value={record.host} />
             <CopyRow label={t.domains.value} value={record.value} />
+            {record.kind === 'spf' && record.status === 'invalid' && <Text size={200}>{t.domains.spfReplaceHelp}</Text>}
             {record.found_value && (
                 <div className={styles.row}>
                     <Text className={styles.label}>{t.domains.foundValue}</Text>

@@ -95,6 +95,9 @@ class DomainAuthService
                 'dkim' => $this->checkDkim($domain, $record),
                 default => $this->checkDmarc($record),
             };
+            if ($record['kind'] === 'spf') {
+                $record['value'] = $this->spfValue($found);
+            }
 
             return [...$record, 'status' => $status, 'found_value' => $found, 'checked_at' => $now->toIso8601ZuluString()];
         }, $domain->records ?? []);
@@ -132,13 +135,46 @@ class DomainAuthService
      */
     private function checkSpf(array $record): array
     {
-        $include = $this->spfInclude();
-        $found = collect($this->dns->txt($record['host']))->first(fn ($t) => stripos(trim($t, '" '), 'v=spf1') === 0);
-        if ($found === null) {
+        $found = array_values(array_filter(
+            $this->dns->txt($record['host']),
+            fn ($t) => stripos(trim($t, '" '), 'v=spf1') === 0,
+        ));
+        if ($found === []) {
             return ['missing', null];
         }
+        // RFC 7208 §3.2: a domain with two SPF records fails SPF altogether.
+        if (count($found) > 1) {
+            return ['invalid', implode("\n", $found)];
+        }
 
-        return [stripos($found, 'include:'.$include) !== false ? 'valid' : 'invalid', $found];
+        return [$this->hasSpfInclude($found[0]) ? 'valid' : 'invalid', $found[0]];
+    }
+
+    /**
+     * The SPF record to publish. When the domain already has one (most client domains do),
+     * it is that record completed with our include, to replace it: never a second record.
+     */
+    private function spfValue(?string $found): string
+    {
+        $include = 'include:'.$this->spfInclude();
+        if ($found === null || str_contains($found, "\n")) {
+            return "v=spf1 {$include} ~all";
+        }
+
+        $found = trim($found, '" ');
+        if ($this->hasSpfInclude($found)) {
+            return $found;
+        }
+
+        // Mechanisms after `all` are ignored, and `redirect=` only applies without `all`.
+        $merged = preg_replace('/\s+(?=[~?+-]?all\b|redirect=)/i', " {$include} ", $found, 1, $count);
+
+        return $count === 1 ? (string) $merged : "{$found} {$include}";
+    }
+
+    private function hasSpfInclude(string $spf): bool
+    {
+        return preg_match('/(^|\s)[+]?include:'.preg_quote($this->spfInclude(), '/').'(?=\s|"|$)/i', $spf) === 1;
     }
 
     /**
@@ -210,7 +246,7 @@ class DomainAuthService
         $base = ['type' => 'TXT', 'status' => 'pending', 'found_value' => null, 'checked_at' => null];
 
         return [
-            [...$base, 'kind' => 'spf', 'host' => $domain, 'value' => 'v=spf1 include:'.$this->spfInclude().' ~all'],
+            [...$base, 'kind' => 'spf', 'host' => $domain, 'value' => $this->spfValue(null)],
             [...$base, 'kind' => 'dkim', 'host' => $selector.'._domainkey.'.$domain, 'value' => 'v=DKIM1; k=rsa; p='.$publicB64],
             [...$base, 'kind' => 'dmarc', 'host' => '_dmarc.'.$domain, 'value' => 'v=DMARC1; p=none; rua='.$rua],
         ];

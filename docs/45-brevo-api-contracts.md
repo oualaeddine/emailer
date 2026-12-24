@@ -201,7 +201,14 @@ Exactly one of `ids` (1–1000) / `all_matching` is required (422 otherwise).
 ```
 
 The private DKIM key is stored encrypted and never returned. The SPF `include:` target and the
-DMARC `rua` address come from settings `senders.spf_include` / `senders.dmarc_rua`.
+DMARC `rua` address come from settings `senders.spf_include` / `senders.dmarc_rua`. After a check, the
+SPF `value` is the domain's existing record completed with our include (to replace it, never a second
+record).
+
+**Signing.** `DkimMessageSigner` (called by `SmtpManagerService`) DKIM-signs every message whose From
+domain is a `sending_domains` row with a private key and a `valid` DKIM record; otherwise the message
+leaves unsigned, relying on the SMTP relay. `Message-ID`, `Date` and `Sender` are left out of the
+signature because relays rewrite them.
 
 ### 45.4.2 WP-42 Campaigns v2 (`routes/api/campaigns.php`, `Lib/types/campaigns.ts`)
 
@@ -847,6 +854,7 @@ List members are read with `GET /recipients?pagination=cursor&list_id={id}` (§4
 | Method | Path | Permission | Request | Response |
 |---|---|---|---|---|
 | POST | `/import-jobs` | `recipients.import` | multipart `file` + `source_type` (`csv`\|`xlsx`\|`txt`) **or** JSON `{ "source_type": "paste", "content": "…" }` **or** `{ "source_type": "pagejaunes", "external_ids": [123] }` | `201 {data: ImportJobV2}` incl. `preview` |
+| POST | `/pagejaunes/import-all` | `recipients.import` | search filters (at least one) + `list_ids` / `new_list`, **or** search filters + `"wizard": true` (no list: the job only collects the contacts of every matching company) | `202 {data: ImportJobV2}` with `status: "collecting"`; with `wizard` it moves to `pending`, then the client reads `/preview` and carries on with `/mapping` |
 | GET | `/import-jobs` | `recipients.import` | `status`, `page`, `sort=-created_at` | `200 PaginatedResponse<ImportJobV2>` (history; `preview` omitted) |
 | GET | `/import-jobs/{id}` | `recipients.import` | — | `200 {data: ImportJobV2}` |
 | GET | `/import-jobs/{id}/preview` | `recipients.import` | — | `200 {data: ImportPreview}` |

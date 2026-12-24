@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import {
     Button,
     Dialog,
@@ -20,7 +20,7 @@ import {
     makeStyles,
     tokens,
 } from '@fluentui/react-components';
-import { AddRegular, MailOpenPersonRegular } from '@fluentui/react-icons';
+import { AddRegular, GlobeRegular, MailOpenPersonRegular } from '@fluentui/react-icons';
 import { PageHelp } from '@/Components/Help/PageHelp';
 import { AppShell } from '@/Components/Shell/AppShell';
 import { EmptyState } from '@/Components/Shell/EmptyState';
@@ -112,6 +112,9 @@ export default function Senders() {
                 title={t.senders.title}
                 actions={
                     <>
+                        <Button icon={<GlobeRegular />} onClick={() => router.visit('/settings/domains')}>
+                            {t.senders.manageDomains}
+                        </Button>
                         <Button
                             appearance="primary"
                             icon={<AddRegular />}

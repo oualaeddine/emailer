@@ -227,6 +227,45 @@ class SendersTest extends TestCase
         $this->actingAs($m)->deleteJson("/api/v1/sending-domains/{$id}")->assertNoContent();
     }
 
+    /** @dataProvider existingSpfRecords */
+    public function test_existing_spf_record_is_completed_not_duplicated(string $published, string $expected): void
+    {
+        app(\App\Modules\Settings\Services\SettingsService::class)
+            ->setSystemValue('senders.spf_include', '_spf.mailer.dz', \App\Domain\Enums\SettingValueType::String);
+        $d = SendingDomain::factory()->create();
+        FakeDnsResolver::$txt[$d->domain] = ['google-site-verification=abc', $published];
+        $domains = app(\App\Modules\Senders\Services\DomainAuthService::class);
+
+        $domains->runChecks($d);
+        $this->assertSame('invalid', $d->refresh()->recordStatus('spf'));
+        $this->assertSame($expected, collect($d->records)->firstWhere('kind', 'spf')['value']);
+
+        FakeDnsResolver::$txt[$d->domain] = [$expected];
+        $domains->runChecks($d);
+        $this->assertSame('valid', $d->refresh()->recordStatus('spf'));
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function existingSpfRecords(): array
+    {
+        return [
+            'before all' => ['v=spf1 mx include:_spf.google.com -all', 'v=spf1 mx include:_spf.google.com include:_spf.mailer.dz -all'],
+            'redirect' => ['v=spf1 redirect=_spf.host.dz', 'v=spf1 include:_spf.mailer.dz redirect=_spf.host.dz'],
+            'no all' => ['v=spf1 a mx', 'v=spf1 a mx include:_spf.mailer.dz'],
+            'longer look-alike include' => ['v=spf1 include:_spf.mailer.dz.other.dz ~all', 'v=spf1 include:_spf.mailer.dz.other.dz include:_spf.mailer.dz ~all'],
+        ];
+    }
+
+    public function test_two_spf_records_are_invalid(): void
+    {
+        $d = SendingDomain::factory()->create();
+        $value = 'v=spf1 include:_spf.'.parse_url((string) config('app.url'), PHP_URL_HOST).' ~all';
+        FakeDnsResolver::$txt[$d->domain] = [$value, 'v=spf1 mx -all'];
+        app(\App\Modules\Senders\Services\DomainAuthService::class)->runChecks($d);
+
+        $this->assertSame('invalid', $d->refresh()->recordStatus('spf'));
+    }
+
     public function test_dkim_cname_delegation_counts_as_valid(): void
     {
         $d = SendingDomain::factory()->create();

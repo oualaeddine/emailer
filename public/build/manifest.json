@@ -1,6 +1,6 @@
 {
-  "_DocContent-l2f1qWrU.js": {
-    "file": "assets/DocContent-l2f1qWrU.js",
+  "_DocContent-CLphiuaD.js": {
+    "file": "assets/DocContent-CLphiuaD.js",
     "name": "DocContent",
     "imports": [
       "_vendor-nfStYNJH.js",
@@ -129,7 +129,7 @@
     "name": "vendor"
   },
   "resources/css/app.css": {
-    "file": "assets/app-CqtDWCLS.css",
+    "file": "assets/app-KV_kFkQD.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -270,7 +270,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/ar/pages/domains.md?raw": {
-    "file": "assets/domains-CRo2px0v.js",
+    "file": "assets/domains-D9u2HBk_.js",
     "name": "domains",
     "src": "resources/docs/ar/pages/domains.md?raw",
     "isDynamicEntry": true
@@ -318,7 +318,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/ar/pages/pagejaunes-search.md?raw": {
-    "file": "assets/pagejaunes-search-0VWrSb2q.js",
+    "file": "assets/pagejaunes-search-Bo6xD99b.js",
     "name": "pagejaunes-search",
     "src": "resources/docs/ar/pages/pagejaunes-search.md?raw",
     "isDynamicEntry": true
@@ -552,7 +552,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/fr/pages/domains.md?raw": {
-    "file": "assets/domains-BQ0V760m.js",
+    "file": "assets/domains-CGiciHDZ.js",
     "name": "domains",
     "src": "resources/docs/fr/pages/domains.md?raw",
     "isDynamicEntry": true
@@ -600,7 +600,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/fr/pages/pagejaunes-search.md?raw": {
-    "file": "assets/pagejaunes-search-CgCwp4Bt.js",
+    "file": "assets/pagejaunes-search-CWhcW7Tq.js",
     "name": "pagejaunes-search",
     "src": "resources/docs/fr/pages/pagejaunes-search.md?raw",
     "isDynamicEntry": true
@@ -702,7 +702,7 @@
     "isDynamicEntry": true
   },
   "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx": {
-    "file": "assets/EmailBuilder-B-cL7wlA.js",
+    "file": "assets/EmailBuilder-CBEu74P2.js",
     "name": "EmailBuilder",
     "src": "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx",
     "isDynamicEntry": true,
@@ -714,41 +714,41 @@
     ],
     "css": [
       "assets/EmailBuilder-C31-JfDj.css",
-      "assets/app-CqtDWCLS.css"
+      "assets/app-KV_kFkQD.css"
     ]
   },
   "resources/js/Components/Help/HelpCenter.tsx": {
-    "file": "assets/HelpCenter-hce-r638.js",
+    "file": "assets/HelpCenter-vTtEdswa.js",
     "name": "HelpCenter",
     "src": "resources/js/Components/Help/HelpCenter.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_DocContent-l2f1qWrU.js",
+      "_DocContent-CLphiuaD.js",
       "resources/js/app.tsx",
       "_fluentui-CCCEbjUp.js"
     ],
     "css": [
-      "assets/app-CqtDWCLS.css"
+      "assets/app-KV_kFkQD.css"
     ]
   },
   "resources/js/Components/Help/HelpDialogBody.tsx": {
-    "file": "assets/HelpDialogBody-vddGMRNH.js",
+    "file": "assets/HelpDialogBody-DOGAZqiH.js",
     "name": "HelpDialogBody",
     "src": "resources/js/Components/Help/HelpDialogBody.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
       "resources/js/app.tsx",
-      "_DocContent-l2f1qWrU.js",
+      "_DocContent-CLphiuaD.js",
       "_fluentui-CCCEbjUp.js"
     ],
     "css": [
-      "assets/app-CqtDWCLS.css"
+      "assets/app-KV_kFkQD.css"
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-havT9ef9.js",
+    "file": "assets/app-Cjmt8ug2.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -762,7 +762,7 @@
       "resources/js/Components/Help/HelpCenter.tsx"
     ],
     "css": [
-      "assets/app-CqtDWCLS.css"
+      "assets/app-KV_kFkQD.css"
     ]
   }
 }

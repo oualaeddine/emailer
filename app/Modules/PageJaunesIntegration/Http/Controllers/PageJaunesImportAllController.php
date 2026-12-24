@@ -21,6 +21,9 @@ use Illuminate\Validation\ValidationException;
  * filters (all pages) to lists, as a background Pages Jaunes import:
  * the job is created in `collecting`, then {@see CollectPageJaunesImportJob}
  * gathers the e-mails and hands over to the regular parse → commit pipeline.
+ *
+ * With `wizard: true` ("select all results" in the import wizard) no list is needed yet:
+ * the job only collects the contacts, then waits in `pending` for the wizard's next steps.
  */
 class PageJaunesImportAllController extends Controller
 {
@@ -36,16 +39,18 @@ class PageJaunesImportAllController extends Controller
         Gate::authorize(PermissionName::RecipientsImport->value);
 
         $data = $request->validate([
+            'wizard' => ['nullable', 'boolean'],
             'list_ids' => ['nullable', 'array', 'max:50'],
             'list_ids.*' => ['uuid', Rule::exists('recipient_lists', 'uuid')->whereNull('deleted_at')],
             'new_list' => ['nullable', 'array'],
             'new_list.name' => ['required_with:new_list', 'string', 'max:150'],
         ]);
 
-        $listIds = array_values(array_unique($data['list_ids'] ?? []));
-        $newListName = trim((string) ($data['new_list']['name'] ?? ''));
+        $wizard = $request->boolean('wizard');
+        $listIds = $wizard ? [] : array_values(array_unique($data['list_ids'] ?? []));
+        $newListName = $wizard ? '' : trim((string) ($data['new_list']['name'] ?? ''));
 
-        if ($listIds === [] && $newListName === '') {
+        if (! $wizard && $listIds === [] && $newListName === '') {
             throw ValidationException::withMessages([
                 'list_ids' => 'Sélectionnez au moins une liste ou créez-en une nouvelle.',
             ]);
@@ -88,14 +93,15 @@ class PageJaunesImportAllController extends Controller
             'status' => CollectPageJaunesImportJob::STATUS,
             'list_ids' => $listIds,
             'new_list' => $newListName === '' ? null : ['name' => $newListName, 'folder_id' => null],
-            'mapping' => CollectPageJaunesImportJob::MAPPING,
+            // The wizard saves its own mapping at the next step.
+            'mapping' => $wizard ? null : CollectPageJaunesImportJob::MAPPING,
             'update_existing' => false,
             'empty_values_overwrite' => false,
             'mark_blocklisted' => false,
             'mark_opt_in' => false,
         ]);
 
-        CollectPageJaunesImportJob::dispatch($job->id, $filters);
+        CollectPageJaunesImportJob::dispatch($job->id, $filters, ! $wizard);
 
         return (new ImportJobResource($job->fresh()->load('user')))->response()->setStatusCode(202);
     }

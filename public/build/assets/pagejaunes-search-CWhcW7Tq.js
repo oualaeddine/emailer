@@ -38,7 +38,7 @@ Les étiquettes affinent le ciblage sans requête supplémentaire. Si vous vende
 Deux façons d'ajouter les entreprises trouvées à une liste :
 
 - **Quelques entreprises** : cochez-les (ou **Tout sélectionner sur cette page**), puis cliquez sur **Assigner à une liste**. Les contacts sont ajoutés immédiatement.
-- **Tous les résultats** : cliquez sur **Ajouter les N résultats à une liste**. Toutes les entreprises qui correspondent aux filtres, sur toutes les pages, sont importées en arrière-plan. Suivez la progression dans [Imports](help:recipients-import) ; l'import y apparaît avec le statut « Collecte Pages Jaunes », puis « Import en cours ». La limite est de 50 000 entreprises par import : au-delà, affinez les filtres.
+- **Tous les résultats** : cliquez sur **Sélectionner les N résultats** puis **Assigner à une liste**, ou directement sur **Ajouter les N résultats à une liste**. Toutes les entreprises qui correspondent aux filtres, sur toutes les pages, sont importées en arrière-plan. Suivez la progression dans [Imports](help:recipients-import) ; l'import y apparaît avec le statut « Collecte Pages Jaunes », puis « Import en cours ». La limite est de 50 000 entreprises par import : au-delà, affinez les filtres.
 
 Dans les deux cas, choisissez une ou plusieurs listes existantes ou créez-en une nouvelle. Les contacts déjà présents dans votre base gardent leurs informations ; ils sont simplement ajoutés aux listes choisies.
 

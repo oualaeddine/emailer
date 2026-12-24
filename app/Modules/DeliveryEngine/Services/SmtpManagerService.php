@@ -4,6 +4,8 @@ namespace App\Modules\DeliveryEngine\Services;
 
 use App\Modules\DeliveryEngine\Exceptions\SmtpConcurrencyLimitException;
 use App\Modules\DeliveryEngine\Models\SmtpAccount;
+use App\Modules\Senders\Services\DkimMessageSigner;
+use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mime\Email;
 
@@ -26,6 +28,7 @@ class SmtpManagerService implements SmtpManagerContract
     public function __construct(
         private readonly SmtpTransportFactory $transportFactory,
         private readonly QuotaManager $quota,
+        private readonly DkimMessageSigner $dkim,
     ) {
     }
 
@@ -40,7 +43,9 @@ class SmtpManagerService implements SmtpManagerContract
 
         try {
             $transport = $this->connectionFor($account);
-            $transport->send($email);
+            // The envelope comes from the original e-mail: signing drops the Bcc header,
+            // so the signed message alone would lose the Bcc recipients.
+            $transport->send($this->dkim->sign($email), Envelope::create($email));
 
             self::$messagesOnConnection[$account->id] = (self::$messagesOnConnection[$account->id] ?? 0) + 1;
 

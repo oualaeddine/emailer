@@ -84,6 +84,12 @@ class SendingDomain extends Model
         return $this->recordStatus('spf') === 'valid' && $this->recordStatus('dkim') === 'valid';
     }
 
+    /** We hold the private key and the last DNS check found the matching public key. */
+    public function canSign(): bool
+    {
+        return $this->recordStatus('dkim') === 'valid' && (string) $this->dkim_private_key !== '';
+    }
+
     protected static function newFactory(): SendingDomainFactory
     {
         return SendingDomainFactory::new();

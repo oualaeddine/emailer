@@ -25,6 +25,10 @@ use Throwable;
  * search filters, refreshes their `pagejaunes_company_cache` row (so the commit
  * links recipients to their company), writes the EMAIL;SOCIETE file, then runs
  * the regular wizard pipeline: {@see ParseImportFileJob} → {@see CommitImportJob}.
+ *
+ * With `$commit = false` ("select all results" in the import wizard) it stops once the
+ * file is written: the import goes to `pending`, like an uploaded file, and the user
+ * carries on with the mapping, lists and settings steps.
  */
 class CollectPageJaunesImportJob implements ShouldQueue
 {
@@ -43,10 +47,14 @@ class CollectPageJaunesImportJob implements ShouldQueue
 
     public int $timeout = 1800;
 
+    /** Has a default (not a promoted property) so jobs queued before a deploy still unserialize. */
+    public bool $commit = true;
+
     /** @param  array<string, mixed>  $filters  {@see \App\Modules\PageJaunesIntegration\Support\PageJaunesFilters} */
-    public function __construct(private readonly int $importJobId, public readonly array $filters)
+    public function __construct(private readonly int $importJobId, public readonly array $filters, bool $commit = true)
     {
         $this->queue = 'imports';
+        $this->commit = $commit;
     }
 
     public function handle(PageJaunesCompanyRepository $repository, PageJaunesSyncService $sync): void
@@ -108,6 +116,10 @@ class CollectPageJaunesImportJob implements ShouldQueue
             'total_rows' => count($contacts),
             'status' => ImportJobStatus::Pending->value,
         ]);
+
+        if (! $this->commit) {
+            return;
+        }
 
         Bus::chain([
             new ParseImportFileJob($job->id),

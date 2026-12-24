@@ -8,6 +8,7 @@ import type {
     PageJaunesSearchResponse,
 } from '@/Lib/types/pagejaunes';
 import type { ImportJobV2 } from '@/Lib/types/imports';
+import { fetchImportJob, fetchImportPreview } from '@/Lib/api/imports';
 
 function cleanParams(params: PageJaunesSearchParams): Record<string, string | number | boolean> {
     const out: Record<string, string | number | boolean> = {};
@@ -65,6 +66,35 @@ export async function importAllPageJaunesToLists(
         new_list: newList,
     });
     return response.data.data;
+}
+
+const COLLECT_POLL_MS = 2000;
+
+/**
+ * "Select all results" in the import wizard: the server collects the e-mails of every
+ * company matching the filters (all pages) in the background, then the import is ready
+ * for the mapping step like an uploaded file. Resolves to `null` when `isActive()` turns
+ * false (page left) or the collection failed.
+ */
+export async function createImportFromAllPageJaunes(
+    filters: PageJaunesSearchParams,
+    isActive: () => boolean,
+): Promise<ImportJobV2 | null> {
+    const { page: _page, per_page: _perPage, ...rest } = filters;
+    const response = await axios.post<{ data: ImportJobV2 }>('/api/v1/pagejaunes/import-all', {
+        ...cleanParams(rest),
+        wizard: true,
+    });
+
+    let job = response.data.data;
+    while (job.status === 'collecting') {
+        await new Promise((resolve) => window.setTimeout(resolve, COLLECT_POLL_MS));
+        if (!isActive()) return null;
+        job = await fetchImportJob(job.id);
+    }
+    if (job.status === 'failed') return null;
+
+    return { ...job, preview: await fetchImportPreview(job.id) };
 }
 
 export async function importPageJaunesToLists(payload: PageJaunesImportPayload): Promise<PageJaunesImportResult> {
