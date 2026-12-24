@@ -84,7 +84,7 @@ Ouvrez [Destinataires](help:recipients).
 
 Les nouveaux contacts y figurent avec la source « Import CSV » ou « Import Excel ». Utilisez le champ de recherche pour vérifier un cas précis : tapez `menuiserie-bejaia` pour confirmer que `contact@menuiserie-bejaia.dz` est bien arrivé.
 
-Certains contacts peuvent apparaître directement en statut **Supprimé** : leur adresse figurait déjà dans la [liste de suppression](help:suppression). C'est voulu, l'import ne débloque jamais une adresse bloquée.
+Certains contacts peuvent apparaître directement en statut **En liste noire** : leur adresse figurait déjà dans la [liste de suppression](help:suppression). C'est voulu, l'import ne débloque jamais une adresse bloquée.
 
 ## 8. Utiliser les contacts dans une campagne
 

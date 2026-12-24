@@ -75,7 +75,7 @@ Ouvrez [Destinataires](help:recipients).
 
 ![Liste des destinataires](/docs/screenshots/recipients/01-recipients.png)
 
-Recherchez \`bejaia\` : vos nouvelles entreprises doivent apparaître, en statut **Actif**. Celles qui apparaissent en **Supprimé** figuraient déjà dans la [liste de suppression](help:suppression) — un contact qui vous avait déjà demandé de ne plus l'écrire, par exemple. Laissez-les ainsi.
+Recherchez \`bejaia\` : vos nouvelles entreprises doivent apparaître, en statut **Actif**. Celles qui apparaissent en statut **En liste noire** figuraient déjà dans la [liste de suppression](help:suppression) — un contact qui vous avait déjà demandé de ne plus l'écrire, par exemple. Laissez-les ainsi.
 
 Pour ajouter après coup une entreprise oubliée, inutile de refaire un fichier : utilisez **Nouveau destinataire** et la fenêtre décrite dans [Créer un destinataire](help:dialog-recipient-form).
 

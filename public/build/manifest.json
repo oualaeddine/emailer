@@ -1,6 +1,6 @@
 {
-  "_DocContent-CLphiuaD.js": {
-    "file": "assets/DocContent-CLphiuaD.js",
+  "_DocContent-Om9iTR0f.js": {
+    "file": "assets/DocContent-Om9iTR0f.js",
     "name": "DocContent",
     "imports": [
       "_vendor-nfStYNJH.js",
@@ -129,7 +129,7 @@
     "name": "vendor"
   },
   "resources/css/app.css": {
-    "file": "assets/app-KV_kFkQD.css",
+    "file": "assets/app-BqlHH_nn.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -420,7 +420,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/fr/dialogs/dialog-recipient-form.md?raw": {
-    "file": "assets/dialog-recipient-form-C0chVHIR.js",
+    "file": "assets/dialog-recipient-form-DcCvMHkE.js",
     "name": "dialog-recipient-form",
     "src": "resources/docs/fr/dialogs/dialog-recipient-form.md?raw",
     "isDynamicEntry": true
@@ -468,13 +468,13 @@
     "isDynamicEntry": true
   },
   "resources/docs/fr/flows/flow-import-recipients-csv.md?raw": {
-    "file": "assets/flow-import-recipients-csv-CmSaQ3mw.js",
+    "file": "assets/flow-import-recipients-csv-CkIqEQDR.js",
     "name": "flow-import-recipients-csv",
     "src": "resources/docs/fr/flows/flow-import-recipients-csv.md?raw",
     "isDynamicEntry": true
   },
   "resources/docs/fr/flows/flow-source-pagejaunes.md?raw": {
-    "file": "assets/flow-source-pagejaunes-DSF-sV9x.js",
+    "file": "assets/flow-source-pagejaunes-1xbMPdMa.js",
     "name": "flow-source-pagejaunes",
     "src": "resources/docs/fr/flows/flow-source-pagejaunes.md?raw",
     "isDynamicEntry": true
@@ -612,7 +612,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/fr/pages/recipients.md?raw": {
-    "file": "assets/recipients-Cyyx_RXX.js",
+    "file": "assets/recipients-CqxJfuj5.js",
     "name": "recipients",
     "src": "resources/docs/fr/pages/recipients.md?raw",
     "isDynamicEntry": true
@@ -654,7 +654,7 @@
     "isDynamicEntry": true
   },
   "resources/docs/fr/pages/suppression.md?raw": {
-    "file": "assets/suppression-RTBugiE9.js",
+    "file": "assets/suppression-5s4GHgFE.js",
     "name": "suppression",
     "src": "resources/docs/fr/pages/suppression.md?raw",
     "isDynamicEntry": true
@@ -702,7 +702,7 @@
     "isDynamicEntry": true
   },
   "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx": {
-    "file": "assets/EmailBuilder-CBEu74P2.js",
+    "file": "assets/EmailBuilder-C8SnAbiB.js",
     "name": "EmailBuilder",
     "src": "resources/js/Components/Editor/EmailBuilder/EmailBuilder.tsx",
     "isDynamicEntry": true,
@@ -714,41 +714,41 @@
     ],
     "css": [
       "assets/EmailBuilder-C31-JfDj.css",
-      "assets/app-KV_kFkQD.css"
+      "assets/app-BqlHH_nn.css"
     ]
   },
   "resources/js/Components/Help/HelpCenter.tsx": {
-    "file": "assets/HelpCenter-vTtEdswa.js",
+    "file": "assets/HelpCenter-Bw-EzXO4.js",
     "name": "HelpCenter",
     "src": "resources/js/Components/Help/HelpCenter.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
-      "_DocContent-CLphiuaD.js",
+      "_DocContent-Om9iTR0f.js",
       "resources/js/app.tsx",
       "_fluentui-CCCEbjUp.js"
     ],
     "css": [
-      "assets/app-KV_kFkQD.css"
+      "assets/app-BqlHH_nn.css"
     ]
   },
   "resources/js/Components/Help/HelpDialogBody.tsx": {
-    "file": "assets/HelpDialogBody-DOGAZqiH.js",
+    "file": "assets/HelpDialogBody-D6WkUuiu.js",
     "name": "HelpDialogBody",
     "src": "resources/js/Components/Help/HelpDialogBody.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_vendor-nfStYNJH.js",
       "resources/js/app.tsx",
-      "_DocContent-CLphiuaD.js",
+      "_DocContent-Om9iTR0f.js",
       "_fluentui-CCCEbjUp.js"
     ],
     "css": [
-      "assets/app-KV_kFkQD.css"
+      "assets/app-BqlHH_nn.css"
     ]
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-Cjmt8ug2.js",
+    "file": "assets/app-9dSTSQqt.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
@@ -762,7 +762,7 @@
       "resources/js/Components/Help/HelpCenter.tsx"
     ],
     "css": [
-      "assets/app-KV_kFkQD.css"
+      "assets/app-BqlHH_nn.css"
     ]
   }
 }

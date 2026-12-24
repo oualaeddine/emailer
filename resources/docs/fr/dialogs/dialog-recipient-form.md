@@ -36,4 +36,4 @@ Les autres sources (Import CSV, Import Excel, PageJaunes) n'apparaissent pas dan
 - **« Un destinataire avec cette adresse e-mail existe déjà »** : le message s'affiche sous le champ e-mail. Fermez la fenêtre et recherchez l'adresse dans la liste, la fiche existe déjà.
 - **Un message d'erreur rouge apparaît sous l'adresse** : le format est refusé. Vérifiez qu'il n'y a ni espace ni accent, et que le domaine est complet (`contact@transport-oran.dz` et non `contact@transport-oran`).
 - **Le bouton Enregistrer ne réagit pas** : l'enregistrement est en cours ; le bouton se réactive dès la réponse du serveur.
-- **Le contact créé est immédiatement en statut Supprimé** : l'adresse figure déjà dans la [liste de suppression](help:suppression). Elle ne recevra rien tant qu'elle n'en est pas retirée.
+- **Le contact créé est immédiatement en statut En liste noire** : l'adresse figure déjà dans la [liste de suppression](help:suppression). Elle ne recevra rien tant qu'elle n'en est pas retirée.

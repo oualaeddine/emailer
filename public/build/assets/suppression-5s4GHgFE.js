@@ -6,7 +6,7 @@ La **liste de suppression** rassemble toutes les adresses e-mail auxquelles l'ap
 
 ## Ce que garantit cette liste
 
-Une adresse présente ici est écartée à coup sûr, quelle que soit la liste ou le segment qui la contient encore. Aucune règle de ciblage ne peut la réintroduire : c'est une sécurité non contournable. Le contact correspondant passe automatiquement en statut « Supprimé » dans les [Destinataires](help:recipients).
+Une adresse présente ici est écartée à coup sûr, quelle que soit la liste ou le segment qui la contient encore. Aucune règle de ciblage ne peut la réintroduire : c'est une sécurité non contournable. Le contact correspondant passe automatiquement en statut « En liste noire » dans les [Destinataires](help:recipients).
 
 ## Rechercher et filtrer
 
@@ -56,7 +56,7 @@ Ne retirez une adresse que si vous savez précisément pourquoi elle a été blo
 - **« Aucune adresse dans la liste de suppression. »** : soit la liste est réellement vide, soit votre recherche ou votre filtre de motif est trop restrictif. Repassez sur **Tous les motifs** et videz la recherche.
 - **« Cette adresse est déjà présente dans la liste de suppression. »** : le blocage existe déjà, rien de plus à faire.
 - **Une campagne touche moins de contacts que prévu** : c'est normal, les adresses bloquées ont été écartées. Comparez avec les chiffres des [Rapports](help:reporting).
-- **Une adresse revient après un import** : le contact est bien recréé, mais reste en statut « Supprimé » tant qu'il figure ici. L'import ne débloque jamais une adresse.
+- **Une adresse revient après un import** : le contact est bien recréé, mais reste en statut « En liste noire » tant qu'il figure ici. L'import ne débloque jamais une adresse.
 
 > Voir aussi le guide [Analyser les résultats d'une campagne](help:flow-analyze-results), qui explique quoi faire des rebonds constatés après un envoi.
 `;export{e as default};
