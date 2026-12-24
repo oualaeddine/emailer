@@ -23,7 +23,7 @@ Videz le champ pour revenir à la liste complète.
 | Prénom / Nom | Les deux champs assemblés, ou `—` si aucun n'est renseigné. |
 | Adresse e-mail | L'adresse utilisée pour l'envoi, par exemple `contact@transport-oran.dz`. |
 | Entreprise | La raison sociale, par exemple « Transport Oran SARL ». |
-| Statut | Actif, Supprimé ou Invalide (voir ci-dessous). |
+| Statut | Actif, En liste noire ou Invalide (voir ci-dessous). |
 | Étiquettes | Les étiquettes associées, séparées par des virgules, ou `—`. |
 
 ## Les statuts
@@ -31,10 +31,10 @@ Videz le champ pour revenir à la liste complète.
 | Statut | Signification | Reçoit-il vos envois ? |
 | --- | --- | --- |
 | Actif | Contact utilisable normalement. | Oui |
-| Supprimé | L'adresse figure dans la liste de suppression (rebond définitif, plainte, désabonnement…). | Non, jamais |
+| En liste noire | L'adresse figure dans la liste de suppression (rebond définitif, plainte, désabonnement…). | Non, jamais |
 | Invalide | L'adresse a été jugée non délivrable lors d'une vérification. | Non |
 
-Un contact « Supprimé » reste visible dans la liste : il n'est pas effacé, il est simplement écarté de tous les envois. Le motif exact se consulte dans la [liste de suppression](help:suppression).
+Un contact « En liste noire » reste visible dans la liste : il n'est pas effacé, il est simplement écarté de tous les envois. Le motif exact se consulte dans la [liste de suppression](help:suppression).
 
 ## Ajouter un destinataire
 
@@ -61,7 +61,7 @@ Les sources d'import ne se choisissent pas à la main : elles sont posées autom
 
 - **« Aucun destinataire trouvé »** : votre recherche ne correspond à rien. Effacez le champ pour vérifier que la base n'est pas simplement vide, puis importez un fichier.
 - **« Un destinataire avec cette adresse e-mail existe déjà »** : l'adresse est déjà présente. Recherchez-la pour retrouver la fiche existante plutôt que d'en créer une seconde.
-- **Un contact est en statut Supprimé et vous voulez le réactiver** : c'est possible uniquement en retirant l'adresse de la [liste de suppression](help:suppression), et seulement si vous savez pourquoi elle y figure.
+- **Un contact est en statut En liste noire et vous voulez le réactiver** : c'est possible uniquement en retirant l'adresse de la [liste de suppression](help:suppression), et seulement si vous savez pourquoi elle y figure.
 - **Une entreprise apparaît en double avec deux adresses différentes** : ce sont bien deux contacts distincts. Conservez celui qui répond et bloquez l'autre si ses messages rebondissent.
 
 > Guides complets : [Importer des destinataires depuis un fichier CSV/Excel](help:flow-import-recipients-csv) et [Constituer une base depuis PageJaunes](help:flow-source-pagejaunes).

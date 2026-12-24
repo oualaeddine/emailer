@@ -15,7 +15,7 @@ enum RecipientStatus: string
     {
         return match ($this) {
             self::Active => 'Actif',
-            self::Suppressed => 'Supprimé',
+            self::Suppressed => 'En liste noire',
             self::Invalid => 'Invalide',
         };
     }
